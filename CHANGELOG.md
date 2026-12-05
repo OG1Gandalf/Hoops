@@ -1,5 +1,14 @@
 # Changelog
 
+## UI refresh: "ticket dashboard" look
+
+### Changed
+- New visual style inspired by the Dribbble "Ticket Booking Dashboard": cool grey canvas, white rounded cards, periwinkle accent, near-black primary buttons, one hot orange for urgent chips, small outlined meta chips.
+- Sidebar and top bar replaced by one **top navigation**: logo, text tabs with an underline for the current page (plus a "More" menu), round white icon buttons for search, settings, notifications, theme and the person switcher. The phone layout keeps a bottom tab bar.
+- Board: filters sit in one white panel, columns are soft grey panels, cards are white with a client-tinted type tile, a priority chip and outlined chips for due date, subtasks, comments and attachments.
+- Default buttons are now dark ink; a `primary` (periwinkle) button variant is available.
+- Dark mode retuned to the same neutral palette.
+
 ## Phase 2: Tasks & Board
 
 ### Added

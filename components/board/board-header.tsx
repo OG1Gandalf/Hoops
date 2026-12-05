@@ -14,7 +14,7 @@ type SwitcherProps = { current: Project | null; projects: Project[] };
 export function ProjectSwitcher({ current, projects }: SwitcherProps) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" className="h-10 gap-2 rounded-xl px-3 text-base font-extrabold" />}>
+      <DropdownMenuTrigger render={<Button variant="outline" className="h-10 gap-2 rounded-xl px-3 text-base font-extrabold shadow-none" />}>
         <span aria-hidden>{current?.emoji ?? "🗂️"}</span>
         {current ? current.name : "All projects"}
         <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
@@ -63,7 +63,7 @@ export function CycleSelect({ value, onChange, cycles }: CycleProps) {
 
 export function NewTaskButton({ onClick }: { onClick: () => void }) {
   return (
-    <Button onClick={onClick} className="h-10 rounded-xl px-4 font-bold">
+    <Button onClick={onClick} className="h-10 rounded-xl px-4 font-semibold">
       <Plus aria-hidden /> New task
     </Button>
   );

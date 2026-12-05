@@ -2,20 +2,20 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { Button } from "@/components/ui/button";
+import { circleButton } from "./top-nav";
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   // Icons switch via CSS (dark: variant), so there is no hydration mismatch.
   return (
-    <Button
-      variant="ghost"
-      size="icon"
+    <button
+      type="button"
       aria-label="Toggle dark mode"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      className={`${circleButton} hidden sm:grid`}
     >
-      <Sun className="size-[1.15rem] dark:hidden" />
-      <Moon className="hidden size-[1.15rem] dark:block" />
-    </Button>
+      <Sun className="dark:hidden" />
+      <Moon className="hidden dark:block" />
+    </button>
   );
 }

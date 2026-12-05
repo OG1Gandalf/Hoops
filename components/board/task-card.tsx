@@ -27,6 +27,16 @@ type ViewProps = {
   className?: string;
 };
 
+const PRIORITY_CHIP: Record<string, string> = {
+  urgent: "bg-hot text-hot-foreground",
+  high: "bg-primary text-primary-foreground",
+  medium: "bg-muted text-muted-foreground",
+  low: "bg-muted text-muted-foreground",
+};
+
+/** Tiny outlined chip, like the "Wifi / Socket" chips in the reference. */
+const metaChip = "inline-flex items-center gap-1 rounded-lg border border-border px-1.5 py-0.5 tabular-nums";
+
 /** The card's look; used both in the column and in the drag overlay. */
 export function TaskCardView({ task, stripColor, assignee, labels, today, isDone, menu, className }: ViewProps) {
   const type = TASK_TYPES[task.type];
@@ -36,25 +46,31 @@ export function TaskCardView({ task, stripColor, assignee, labels, today, isDone
   return (
     <div
       className={cn(
-        "relative flex gap-2.5 overflow-hidden rounded-2xl border border-border bg-card p-3 pl-4 shadow-xs transition-shadow hover:shadow-md",
+        "relative flex gap-2.5 rounded-2xl border border-border bg-card p-3.5 shadow-xs transition-shadow hover:shadow-md",
         className,
       )}
     >
-      <span aria-hidden className="absolute inset-y-0 left-0 w-1.5" style={{ backgroundColor: stripColor }} />
-      <div className="min-w-0 flex-1 space-y-2">
-        <div className="flex items-center gap-1.5 text-xs">
-          <span aria-hidden title={type.label} className="text-base leading-none">
+      <div className="min-w-0 flex-1 space-y-2.5">
+        <div className="flex items-center gap-2 text-xs">
+          <span
+            aria-hidden
+            title={type.label}
+            className="grid size-7 shrink-0 place-items-center rounded-lg text-base leading-none"
+            style={{ backgroundColor: `color-mix(in oklab, ${stripColor} 18%, transparent)` }}
+          >
             {type.emoji}
           </span>
-          <span className="font-bold tabular-nums text-muted-foreground">{task.key}</span>
-          <span title={`${priority.label} priority`} className="ml-auto">
-            <span aria-hidden>{priority.emoji}</span>
-            <span className="sr-only">{priority.label} priority</span>
+          <span className="font-semibold tabular-nums text-muted-foreground">{task.key}</span>
+          <span
+            title={`${priority.label} priority`}
+            className={cn("ml-auto rounded-md px-1.5 py-0.5 text-[0.65rem] font-semibold", PRIORITY_CHIP[task.priority])}
+          >
+            {priority.label}
           </span>
           {menu}
         </div>
 
-        <p className={cn("line-clamp-3 text-sm font-semibold leading-snug", isDone && "text-muted-foreground line-through")}>
+        <p className={cn("line-clamp-3 text-[0.9rem] font-semibold leading-snug", isDone && "text-muted-foreground line-through")}>
           {task.title}
         </p>
 
@@ -63,37 +79,37 @@ export function TaskCardView({ task, stripColor, assignee, labels, today, isDone
             {labels.map((label) => (
               <li
                 key={label.id}
-                className="rounded-full px-2 py-0.5 text-[0.7rem] font-semibold text-white"
-                style={{ backgroundColor: label.color }}
+                className="inline-flex items-center gap-1 rounded-lg bg-muted px-2 py-0.5 text-[0.7rem] font-semibold"
               >
+                <span aria-hidden className="size-1.5 rounded-full" style={{ backgroundColor: label.color }} />
                 {label.name}
               </li>
             ))}
           </ul>
         ) : null}
 
-        <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
-          {due ? <span className={cn("font-semibold tabular-nums", DUE_TONE_CLASS[due.tone])}>{due.text}</span> : null}
+        <div className="flex items-center gap-1.5 text-[0.7rem] font-medium text-muted-foreground">
+          {due ? <span className={cn(metaChip, "font-semibold", DUE_TONE_CLASS[due.tone])}>{due.text}</span> : null}
           {task.subtasksTotal > 0 ? (
-            <span className="inline-flex items-center gap-1 tabular-nums" title="Subtasks done">
+            <span className={metaChip} title="Subtasks done">
               <CheckSquare className="size-3.5" aria-hidden />
               {task.subtasksDone}/{task.subtasksTotal}
             </span>
           ) : null}
           {task.commentCount > 0 ? (
-            <span className="inline-flex items-center gap-1 tabular-nums" title="Comments">
+            <span className={metaChip} title="Comments">
               <MessageSquare className="size-3.5" aria-hidden />
               {task.commentCount}
             </span>
           ) : null}
           {task.attachmentCount > 0 ? (
-            <span className="inline-flex items-center gap-1 tabular-nums" title="Attachments">
+            <span className={metaChip} title="Attachments">
               <Paperclip className="size-3.5" aria-hidden />
               {task.attachmentCount}
             </span>
           ) : null}
           {task.platform ? (
-            <span title={PLATFORMS[task.platform].label} aria-label={PLATFORMS[task.platform].label}>
+            <span className={metaChip} title={PLATFORMS[task.platform].label} aria-label={PLATFORMS[task.platform].label}>
               {PLATFORMS[task.platform].emoji}
             </span>
           ) : null}

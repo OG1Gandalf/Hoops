@@ -72,7 +72,7 @@ export function FiltersBar({ filters, onChange }: Props) {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search tasks…"
           aria-label="Search tasks"
-          className="h-8 w-44 rounded-full pl-8"
+          className="h-8 w-48 rounded-xl pl-8"
         />
       </div>
 
@@ -82,7 +82,7 @@ export function FiltersBar({ filters, onChange }: Props) {
         aria-pressed={filters.mine}
         disabled={!me}
         onClick={() => onChange({ mine: !filters.mine })}
-        className="rounded-full"
+        className="rounded-xl"
       >
         🙋 Mine
       </Button>
@@ -90,7 +90,7 @@ export function FiltersBar({ filters, onChange }: Props) {
       <Popover>
         <PopoverTrigger
           render={
-            <Button size="sm" variant={filters.assignees.length ? "default" : "outline"} className="rounded-full" />
+            <Button size="sm" variant={filters.assignees.length ? "default" : "outline"} className="rounded-xl" />
           }
         >
           <UserRound aria-hidden /> {assigneeLabel}
@@ -114,7 +114,7 @@ export function FiltersBar({ filters, onChange }: Props) {
       <OptionSelect
         size="sm"
         aria-label="Filter by client"
-        className="w-auto min-w-28 rounded-full"
+        className="w-auto min-w-28 rounded-xl"
         value={filters.client}
         onValueChange={(client) => onChange({ client })}
         noneLabel="All clients"
@@ -123,7 +123,7 @@ export function FiltersBar({ filters, onChange }: Props) {
       <OptionSelect
         size="sm"
         aria-label="Filter by type"
-        className="w-auto min-w-24 rounded-full"
+        className="w-auto min-w-24 rounded-xl"
         value={filters.type}
         onValueChange={(type) => onChange({ type: type as TaskType | null })}
         noneLabel="All types"
@@ -132,7 +132,7 @@ export function FiltersBar({ filters, onChange }: Props) {
       <OptionSelect
         size="sm"
         aria-label="Filter by priority"
-        className="w-auto min-w-28 rounded-full"
+        className="w-auto min-w-28 rounded-xl"
         value={filters.priority}
         onValueChange={(priority) => onChange({ priority: priority as TaskPriority | null })}
         noneLabel="Any priority"
@@ -142,7 +142,7 @@ export function FiltersBar({ filters, onChange }: Props) {
         <OptionSelect
           size="sm"
           aria-label="Filter by label"
-          className="w-auto min-w-24 rounded-full"
+          className="w-auto min-w-24 rounded-xl"
           value={filters.label}
           onValueChange={(label) => onChange({ label })}
           noneLabel="All labels"
@@ -151,7 +151,7 @@ export function FiltersBar({ filters, onChange }: Props) {
       ) : null}
 
       <Popover>
-        <PopoverTrigger render={<Button size="sm" variant={dueActive ? "default" : "outline"} className="rounded-full" />}>
+        <PopoverTrigger render={<Button size="sm" variant={dueActive ? "default" : "outline"} className="rounded-xl" />}>
           <CalendarRange aria-hidden /> {dueActive ? `${filters.dueFrom ?? "…"} → ${filters.dueTo ?? "…"}` : "Due date"}
         </PopoverTrigger>
         <PopoverContent align="start" className="w-64">
@@ -174,7 +174,7 @@ export function FiltersBar({ filters, onChange }: Props) {
       <OptionSelect
         size="sm"
         aria-label="Group board by"
-        className={cn("w-auto min-w-32 rounded-full", filters.group !== "none" && "border-primary text-primary")}
+        className={cn("w-auto min-w-32 rounded-xl", filters.group !== "none" && "border-primary text-primary")}
         value={filters.group}
         onValueChange={(group) => onChange({ group: (group ?? "none") as GroupBy })}
         options={GROUP_OPTIONS}
@@ -184,7 +184,7 @@ export function FiltersBar({ filters, onChange }: Props) {
         <Button
           size="sm"
           variant="ghost"
-          className="rounded-full"
+          className="rounded-xl"
           onClick={() => {
             setSearch("");
             setPushedQ("");

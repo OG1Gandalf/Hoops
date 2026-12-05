@@ -18,17 +18,17 @@ import { PersonAvatar } from "@/components/identity/person-avatar";
 export function IdentitySwitcher() {
   const { team, me, ready, setMe } = useIdentity();
 
-  if (!ready || !me) return <Skeleton className="h-9 w-24 rounded-xl sm:w-40" />;
+  if (!ready || !me) return <Skeleton className="size-10 rounded-full" />;
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" className="h-10 gap-2 rounded-xl px-1.5 sm:pr-3" aria-label="Switch person" />
+          <Button variant="ghost" className="h-10 gap-2 rounded-full px-0.5 sm:pr-3" aria-label="Switch person" />
         }
       >
-        <PersonAvatar person={me} />
-        <span className="hidden min-w-0 text-left leading-tight sm:block">
+        <PersonAvatar person={me} className="size-10" />
+        <span className="hidden min-w-0 text-left leading-tight lg:block">
           <span className="block truncate text-sm font-semibold">{me.full_name.split(" ")[0]}</span>
           <span className="block truncate text-xs text-muted-foreground">{me.emoji_status ?? me.role_title}</span>
         </span>

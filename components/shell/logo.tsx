@@ -1,3 +1,4 @@
+import { Clapperboard } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Logo({ showName = true, className }: { showName?: boolean; className?: string }) {
@@ -5,11 +6,11 @@ export function Logo({ showName = true, className }: { showName?: boolean; class
     <span className={cn("flex items-center gap-2.5", className)}>
       <span
         aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-pink-500 text-lg shadow-sm"
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"
       >
-        🎬
+        <Clapperboard className="size-[1.1rem]" />
       </span>
-      {showName ? <span className="text-base font-extrabold tracking-tight">Hoops</span> : null}
+      {showName ? <span className="text-lg font-extrabold tracking-tight">hoops</span> : null}
     </span>
   );
 }

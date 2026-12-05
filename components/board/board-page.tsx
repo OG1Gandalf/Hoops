@@ -47,7 +47,8 @@ export function BoardPage({ projectId }: { projectId: string | null }) {
   const projectMissing = !loading && projectId !== null && project === null;
 
   return (
-    <div className="flex h-[calc(100dvh-12.5rem)] flex-col gap-3 md:h-[calc(100dvh-8rem)]">
+    <div className="flex h-[calc(100dvh-13rem)] flex-col gap-3 md:h-[calc(100dvh-7.5rem)]">
+      <div className="flex flex-col gap-3 rounded-2xl bg-card p-3 shadow-xs">
       <div className="flex flex-wrap items-center gap-2">
         <ProjectSwitcher current={project} projects={meta.projects.filter((p) => p.status !== "completed")} />
         <CycleSelect value={filters.cycle} onChange={(cycle) => setFilters({ cycle })} cycles={meta.cycles} />
@@ -57,6 +58,7 @@ export function BoardPage({ projectId }: { projectId: string | null }) {
         </div>
       </div>
       <FiltersBar filters={filters} onChange={setFilters} />
+      </div>
 
       {error ? (
         <EmptyState emoji="😵" title="Couldn't load the board" body={error instanceof Error ? error.message : "Something went wrong."}>

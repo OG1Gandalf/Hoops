@@ -6,7 +6,7 @@ Internal project-management app for a small digital marketing agency: Kanban boa
 
 ## What works today
 
-- App shell: collapsible sidebar, top bar, mobile bottom tab bar, light/dark mode.
+- App shell: top navigation (tabs, search, settings, notifications, person switcher), mobile bottom tab bar, light/dark mode. Styled after a clean "ticket dashboard" look (grey canvas, white cards, periwinkle accent).
 - **My Day**: greeting, streak, standup status, my tasks (Overdue / Due today / This cycle / Later), active-cycle progress ring, hours logged this week, team pulse.
 - **Board**: Kanban with drag-and-drop (mouse, touch, keyboard), swimlanes, URL-saved filters, cycle selector, WIP counts, quick-add, live updates and presence avatars.
 - **Task drawer / page** (`?task=KEY`, `/task/KEY`): all properties, rich description with templates, subtasks, comments (mentions, reactions, edit/delete), attachments (upload + link cards), Activity tab.

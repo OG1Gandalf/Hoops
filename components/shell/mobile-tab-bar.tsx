@@ -14,8 +14,8 @@ import { isActive, NAV_ITEMS } from "./nav-items";
 
 const tabClass = (active: boolean) =>
   cn(
-    "flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[0.7rem] font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
-    active ? "bg-accent text-accent-foreground" : "text-muted-foreground",
+    "flex flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-[0.7rem] font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+    active ? "bg-ink text-ink-foreground" : "text-muted-foreground",
   );
 
 export function MobileTabBar() {
@@ -33,7 +33,7 @@ export function MobileTabBar() {
         const active = isActive(pathname, item.href);
         return (
           <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={tabClass(active)}>
-            <item.icon className={cn("size-5", item.tint)} aria-hidden />
+            <item.icon className="size-5" aria-hidden />
             {item.label}
           </Link>
         );
@@ -46,7 +46,7 @@ export function MobileTabBar() {
         <DropdownMenuContent side="top" align="end" className="w-52">
           {more.map((item) => (
             <DropdownMenuItem key={item.href} render={<Link href={item.href} />} className="gap-2.5 py-2.5">
-              <item.icon className={cn("size-4", item.tint)} aria-hidden />
+              <item.icon className="size-4 text-muted-foreground" aria-hidden />
               {item.label}
             </DropdownMenuItem>
           ))}

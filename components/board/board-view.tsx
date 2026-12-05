@@ -184,7 +184,7 @@ export function BoardView({ statuses, lanes, group, quickAddProjectId }: Props) 
         aria-label="Task board"
       >
         <div className="min-w-max space-y-3">
-          <div className="sticky top-0 z-10 grid gap-3 bg-background/90 py-1 backdrop-blur" style={grid}>
+          <div className="sticky top-0 z-10 grid gap-3 bg-background/90 pb-1 backdrop-blur" style={grid}>
             {statuses.map((status) => {
               const count = totals.get(status.id) ?? 0;
               const limit = status.wipLimit;
@@ -194,11 +194,11 @@ export function BoardView({ statuses, lanes, group, quickAddProjectId }: Props) 
                 <div key={status.id} className="flex items-center gap-2 rounded-xl px-2 py-1.5">
                   <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: status.color }} />
                   <span aria-hidden>{status.emoji}</span>
-                  <h2 className="truncate text-sm font-extrabold">{status.name}</h2>
+                  <h2 className="truncate text-sm font-bold">{status.name}</h2>
                   <span
                     title={limit !== null ? `WIP limit ${limit}` : undefined}
                     className={cn(
-                      "ml-auto rounded-full bg-muted px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground",
+                      "ml-auto rounded-lg bg-card px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground",
                       atLimit && "bg-soon/20 text-soon",
                       over && "bg-overdue/20 text-overdue",
                     )}
@@ -213,7 +213,7 @@ export function BoardView({ statuses, lanes, group, quickAddProjectId }: Props) 
           {lanes.map((lane) => (
             <section key={lane.key} aria-label={group === "none" ? undefined : lane.label} className="space-y-2">
               {group !== "none" ? (
-                <div className="sticky left-0 flex w-fit items-center gap-2 rounded-full bg-secondary px-3 py-1 text-sm font-bold">
+                <div className="sticky left-0 flex w-fit items-center gap-2 rounded-xl bg-card px-3 py-1.5 text-sm font-bold shadow-xs">
                   {lane.member ? <PersonAvatar person={lane.member} size="sm" /> : null}
                   {lane.color ? <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: lane.color }} /> : null}
                   {lane.emoji ? <span aria-hidden>{lane.emoji}</span> : null}
@@ -278,8 +278,8 @@ function Cell({ laneKey, status, tasks, column, highlighted, renderCard, footer 
   return (
     <div
       className={cn(
-        "flex min-h-24 flex-col gap-2 rounded-2xl bg-muted/50 p-2 transition-colors",
-        highlighted && "bg-primary/10 ring-2 ring-primary/30",
+        "flex min-h-24 flex-col gap-2 rounded-3xl bg-muted p-2 transition-colors",
+        highlighted && "bg-accent ring-2 ring-primary/40",
       )}
       data-column={column}
     >

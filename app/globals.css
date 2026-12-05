@@ -14,6 +14,10 @@
   --color-review: var(--status-review);
   --color-done: var(--status-done);
   --color-overdue: var(--overdue);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-hot: var(--hot);
+  --color-hot-foreground: var(--hot-foreground);
   --color-soon: var(--soon);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -53,89 +57,102 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Playful & colorful design tokens. Violet primary, warm-gray canvas. */
+/* "Ticket dashboard" look: cool grey canvas, white cards, periwinkle accent,
+   near-black primary buttons, one hot orange for urgent things. */
 :root {
-  --background: oklch(0.972 0.006 85);
-  --foreground: oklch(0.22 0.03 280);
+  --background: oklch(0.94 0.006 260);        /* #E9ECF0 canvas */
+  --foreground: oklch(0.21 0.02 270);         /* ink */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.03 280);
+  --card-foreground: oklch(0.21 0.02 270);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.03 280);
-  --primary: oklch(0.541 0.247 293); /* #7C3AED */
+  --popover-foreground: oklch(0.21 0.02 270);
+  --primary: oklch(0.67 0.155 275);           /* periwinkle #7B8AF4 */
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.025 293);
-  --secondary-foreground: oklch(0.36 0.16 293);
-  --muted: oklch(0.953 0.008 85);
-  --muted-foreground: oklch(0.48 0.025 280);
-  --accent: oklch(0.945 0.035 293);
-  --accent-foreground: oklch(0.32 0.16 293);
+  --secondary: oklch(0.94 0.035 275);
+  --secondary-foreground: oklch(0.42 0.14 275);
+  --muted: oklch(0.962 0.004 260);            /* panel grey */
+  --muted-foreground: oklch(0.52 0.02 265);
+  --accent: oklch(0.945 0.03 275);
+  --accent-foreground: oklch(0.38 0.14 275);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.915 0.01 85);
-  --input: oklch(0.9 0.012 85);
-  --ring: oklch(0.65 0.2 293);
-  --chart-1: oklch(0.541 0.247 293);
-  --chart-2: oklch(0.746 0.16 232);
+  --border: oklch(0.915 0.006 260);
+  --input: oklch(0.89 0.008 260);
+  --ring: oklch(0.67 0.155 275);
+  --chart-1: oklch(0.67 0.155 275);
+  --chart-2: oklch(0.746 0.14 232);
   --chart-3: oklch(0.795 0.165 75);
-  --chart-4: oklch(0.656 0.241 354);
-  --chart-5: oklch(0.723 0.219 149);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.995 0.004 85);
-  --sidebar-foreground: oklch(0.22 0.03 280);
-  --sidebar-primary: oklch(0.541 0.247 293);
+  --chart-4: oklch(0.65 0.22 36);
+  --chart-5: oklch(0.723 0.19 149);
+  --radius: 0.875rem;
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.21 0.02 270);
+  --sidebar-primary: oklch(0.67 0.155 275);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.945 0.035 293);
-  --sidebar-accent-foreground: oklch(0.32 0.16 293);
-  --sidebar-border: oklch(0.915 0.01 85);
-  --sidebar-ring: oklch(0.65 0.2 293);
+  --sidebar-accent: oklch(0.945 0.03 275);
+  --sidebar-accent-foreground: oklch(0.38 0.14 275);
+  --sidebar-border: oklch(0.915 0.006 260);
+  --sidebar-ring: oklch(0.67 0.155 275);
+
+  /* Dark "ink" used by main call-to-action buttons */
+  --ink: oklch(0.2 0.02 270);                 /* #14161F */
+  --ink-foreground: oklch(0.99 0 0);
+  /* Hot accent (like the "Cheapest" chip): urgent things */
+  --hot: oklch(0.65 0.22 36);                 /* #F04E1F */
+  --hot-foreground: oklch(0.99 0 0);
 
   /* Workflow categories */
-  --status-todo: oklch(0.7 0.15 232);      /* sky */
-  --status-progress: oklch(0.76 0.16 75);  /* amber */
-  --status-review: oklch(0.65 0.23 354);   /* pink */
-  --status-done: oklch(0.66 0.19 149);     /* green */
+  --status-todo: oklch(0.7 0.15 232);
+  --status-progress: oklch(0.76 0.16 75);
+  --status-review: oklch(0.67 0.155 275);
+  --status-done: oklch(0.66 0.19 149);
   /* Urgency: readable at a glance */
-  --overdue: oklch(0.55 0.24 27);
+  --overdue: oklch(0.58 0.23 30);
   --soon: oklch(0.6 0.17 55);
 }
 
 .dark {
-  --background: oklch(0.175 0.04 270);   /* deep navy */
-  --foreground: oklch(0.96 0.01 280);
-  --card: oklch(0.225 0.045 272);
-  --card-foreground: oklch(0.96 0.01 280);
-  --popover: oklch(0.245 0.048 272);
-  --popover-foreground: oklch(0.96 0.01 280);
-  --primary: oklch(0.7 0.19 295);
-  --primary-foreground: oklch(0.16 0.04 280);
-  --secondary: oklch(0.29 0.06 285);
-  --secondary-foreground: oklch(0.93 0.04 293);
-  --muted: oklch(0.26 0.04 272);
-  --muted-foreground: oklch(0.75 0.03 280);
-  --accent: oklch(0.31 0.07 288);
-  --accent-foreground: oklch(0.95 0.03 293);
+  --background: oklch(0.17 0.012 265);
+  --foreground: oklch(0.96 0.005 270);
+  --card: oklch(0.225 0.014 265);
+  --card-foreground: oklch(0.96 0.005 270);
+  --popover: oklch(0.25 0.015 265);
+  --popover-foreground: oklch(0.96 0.005 270);
+  --primary: oklch(0.74 0.13 275);
+  --primary-foreground: oklch(0.16 0.03 270);
+  --secondary: oklch(0.3 0.04 275);
+  --secondary-foreground: oklch(0.93 0.03 275);
+  --muted: oklch(0.255 0.013 265);
+  --muted-foreground: oklch(0.74 0.015 265);
+  --accent: oklch(0.31 0.045 275);
+  --accent-foreground: oklch(0.95 0.02 275);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 11%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.7 0.19 295);
-  --chart-1: oklch(0.7 0.19 295);
-  --chart-2: oklch(0.8 0.14 220);
-  --chart-3: oklch(0.85 0.16 85);
-  --chart-4: oklch(0.75 0.22 350);
-  --chart-5: oklch(0.82 0.2 150);
-  --sidebar: oklch(0.2 0.045 270);
-  --sidebar-foreground: oklch(0.96 0.01 280);
-  --sidebar-primary: oklch(0.7 0.19 295);
-  --sidebar-primary-foreground: oklch(0.16 0.04 280);
-  --sidebar-accent: oklch(0.31 0.07 288);
-  --sidebar-accent-foreground: oklch(0.95 0.03 293);
-  --sidebar-border: oklch(1 0 0 / 11%);
-  --sidebar-ring: oklch(0.7 0.19 295);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.74 0.13 275);
+  --chart-1: oklch(0.74 0.13 275);
+  --chart-2: oklch(0.8 0.12 220);
+  --chart-3: oklch(0.85 0.15 85);
+  --chart-4: oklch(0.72 0.19 38);
+  --chart-5: oklch(0.82 0.18 150);
+  --sidebar: oklch(0.2 0.013 265);
+  --sidebar-foreground: oklch(0.96 0.005 270);
+  --sidebar-primary: oklch(0.74 0.13 275);
+  --sidebar-primary-foreground: oklch(0.16 0.03 270);
+  --sidebar-accent: oklch(0.31 0.045 275);
+  --sidebar-accent-foreground: oklch(0.95 0.02 275);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.74 0.13 275);
 
-  --status-todo: oklch(0.8 0.14 225);
-  --status-progress: oklch(0.85 0.16 85);
-  --status-review: oklch(0.76 0.21 350);
-  --status-done: oklch(0.8 0.2 150);
-  --overdue: oklch(0.72 0.2 25);
+  --ink: oklch(0.96 0.005 270);
+  --ink-foreground: oklch(0.2 0.02 270);
+  --hot: oklch(0.7 0.19 38);
+  --hot-foreground: oklch(0.16 0.03 270);
+
+  --status-todo: oklch(0.8 0.13 225);
+  --status-progress: oklch(0.85 0.15 85);
+  --status-review: oklch(0.76 0.13 275);
+  --status-done: oklch(0.8 0.18 150);
+  --overdue: oklch(0.72 0.19 28);
   --soon: oklch(0.8 0.15 65);
 }
 
@@ -151,20 +168,8 @@
   }
 }
 
-/* Soft blob decoration behind the app (login, empty states, shell). */
-.bg-blobs {
-  background-image:
-    radial-gradient(40rem 28rem at 8% -8%, oklch(0.541 0.247 293 / 0.1), transparent 60%),
-    radial-gradient(34rem 26rem at 100% 0%, oklch(0.65 0.23 354 / 0.08), transparent 60%),
-    radial-gradient(30rem 24rem at 60% 110%, oklch(0.7 0.15 232 / 0.09), transparent 60%);
-  background-attachment: fixed;
-}
-.dark .bg-blobs {
-  background-image:
-    radial-gradient(40rem 28rem at 8% -8%, oklch(0.7 0.19 295 / 0.18), transparent 60%),
-    radial-gradient(34rem 26rem at 100% 0%, oklch(0.76 0.21 350 / 0.12), transparent 60%),
-    radial-gradient(30rem 24rem at 60% 110%, oklch(0.8 0.14 225 / 0.12), transparent 60%);
-}
+/* Kept as a no-op so older markup doesn't break; the canvas is now a flat cool grey. */
+.bg-blobs { background-image: none; }
 
 /* Respect users who prefer less motion. */
 @media (prefers-reduced-motion: reduce) {
