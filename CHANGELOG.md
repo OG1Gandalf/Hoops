@@ -1,5 +1,23 @@
 # Changelog
 
+## Phase 5: Calendar, Reports, Activity, Team, Settings, gamification
+
+### Added
+- Migration `20261205150000_phase5_xp_and_badges.sql`: +5 XP per standup, +2 per time log, +25 on cycle goal (RPC), badge award helper and triggers (First Blood, Reel Machine, Night Owl, Early Bird, streaks, Team Player, Approval Ace, Zero Overdue). Also fixes `award_task_xp` so it fires when `completed_at` is set by the before-trigger (column-list triggers never saw it).
+- Badge watcher modal, optional WebAudio chimes, plan-complete confetti, workday streaks (weekends don't break them).
+- Calendar: Content (month/week, drag publish date, filters, client-view print) and Team schedule (week × people, add plan block).
+- Reports: Recharts overview + charts, CSV per card, printable `/reports/weekly`.
+- Activity: workspace feed with filters, search, day groups, CSV, pagination.
+- Team: member cards, weekly leaderboard, invites, deactivate/reactivate, `/team/[id]` profile.
+- Settings: workspace prefs, workflow columns (drag), labels, enabled task types, trash restore (30 days), JSON+CSV export.
+- Recharts dependency.
+
+### Not yet
+- Notification inbox, email (Resend) and WhatsApp (Phase 6 — ask before paid services).
+- Task description templates editor (deferred; templates still ship from code).
+- Client-view PNG export (print/PDF only).
+- Auto-rollover cron (setting is stored; rollover stays manual).
+
 ## Phase 4: My Day extras, Standups, Time
 
 ### Added
@@ -9,7 +27,6 @@
 - Realtime invalidation for `standups` and `active_timers`.
 
 ### Not yet
-- Team Schedule calendar (Phase 5).
 - 10:00 IST standup reminder cron (Phase 6).
 - Notification inbox for nudges (Phase 6); the row is written now.
 

@@ -2,7 +2,7 @@
 
 Internal project-management app for a small digital marketing agency: Kanban boards, weekly cycles, daily standups, time tracking and reports, built around reels, posts, shoots and client approvals.
 
-> **Status: Phase 4 (My Day extras, Standups, Time), open MVP.** There is **no login** yet: anyone who can reach the app can use it. A "Who are you?" menu in the top bar chooses whose day you see. Login (Google + magic link, invite-only) comes after the MVP has proven itself. See [DECISIONS.md](DECISIONS.md).
+> **Status: Phase 5 (Calendar, Reports, Activity, Team, Settings, gamification), open MVP.** There is **no login** yet: anyone who can reach the app can use it. A "Who are you?" menu in the top bar chooses whose day you see. Login (Google + magic link, invite-only) comes after the MVP has proven itself. See [DECISIONS.md](DECISIONS.md).
 
 ## What works today
 
@@ -15,8 +15,13 @@ Internal project-management app for a small digital marketing agency: Kanban boa
 - **Weekly Cycle**: create / start / complete a week, goal, days left, remaining-task burndown, load per person, blocked list, celebration summary, cycle history and velocity. One active cycle at a time. Rollover is manual (no Monday cron).
 - **Standups**: date picker, team feed with reactions, who hasn't posted + Nudge, last-14 history per person. Moods are Great / Good / OK / Tired / Sick (Lucide icons, no emoji).
 - **Time**: one running timer per person (survives refresh, 4h keep-or-trim prompt), weekly timesheet grid, CSV export, manual hours, Time tab on each task.
-- Done = confetti + XP. Command palette (`Ctrl/⌘+K`) and shortcuts (`C` new task).
-- Calendar, Reports, Team, Activity and Settings are still Phase 5–6 placeholders. Team Schedule on the calendar is Phase 5. The 10:00 IST standup reminder is Phase 6.
+- Done = confetti + XP (+5 standup, +2 time log, +25 cycle goal). Badges are awarded by database triggers; a modal pops when you unlock one. Sounds are optional (Settings).
+- **Calendar**: Content (month/week by publish date, drag to reschedule, client/platform filters, client-view print) and Team schedule (week × people of plan blocks + due tasks).
+- **Reports**: Recharts dashboard (workload, hours, throughput, velocity, cycle time, content output, overdue/blocked), CSV per card, printable weekly report.
+- **Activity**: workspace feed, filters, search, day groups, CSV, load more.
+- **Team**: member cards, weekly leaderboard, invites, deactivate/reactivate, profile (`/team/[id]`).
+- **Settings**: workspace prefs, workflow columns, labels, task types, trash (30 days), JSON+CSV export.
+- Notifications inbox, email/WhatsApp and the 10:00 IST standup reminder are Phase 6.
 - Full database schema, triggers, RLS and a small demo dataset (see below).
 
 ## Tech
@@ -43,10 +48,13 @@ Pick one:
 2. `supabase/migrations/20261205120100_triggers.sql`
 3. `supabase/migrations/20261205120200_rls.sql`
 4. `supabase/migrations/20261205120300_open_mode.sql`
-5. `supabase/migrations/20261205130000_phase2_activity_and_xp.sql` (**new in Phase 2**)
-6. `supabase/seed.sql` (demo data; run once)
+5. `supabase/migrations/20261205130000_phase2_activity_and_xp.sql` (**Phase 2**)
+6. `supabase/migrations/20261205150000_phase5_xp_and_badges.sql` (**Phase 5** — XP rules + badge triggers)
+7. `supabase/seed.sql` (demo data; run once)
 
 Phase 3 and Phase 4 do **not** add migrations. Cycle reports are stored in `workspaces.settings`. Daily plans, standups, timers and time logs were already in the core schema. Do not re-run `SETUP_ONCE.sql` on a project that already has the schema.
+
+If your project already ran the earlier files, only paste **#6** into the SQL Editor now.
 
 **B. Supabase CLI.**
 
@@ -76,6 +84,15 @@ If the keys or tables are missing, the app shows a friendly setup screen that sa
 ```bash
 npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 ```
+
+## How to test Phase 5
+
+1. Paste `supabase/migrations/20261205150000_phase5_xp_and_badges.sql` into the Supabase SQL Editor and run it (once). Without it, badges and the extra XP rules won't fire.
+2. **Calendar** `/calendar`: Content tab shows chips by publish date. Drag **VEGA-5** from "No publish date" onto a day; reload — it stays. Client view + **Save as PDF** opens the print dialog. Team schedule shows plan blocks and due flags; click **+** on a cell to add a block.
+3. **Reports** `/reports`: This week should show 1 completed (SKY-3), hours logged matching the timesheet, cycle progress, and VEGA-2 in overdue. Download a CSV from any card. **Weekly report** → Print.
+4. **Activity** `/activity`: seed creates, calendar drags and time logs appear as sentences, grouped by day. Filter by person/action; **Load more** if needed; CSV.
+5. **Team** `/team`: three cards, leaderboard (Priya shipped 1), invite form. Open a profile. Badges stay empty until the migration awards one (e.g. complete a first task after the migration for First Blood).
+6. **Settings** `/settings`: rename the workspace, toggle sounds/leaderboard, reorder a workflow column, add a label, export JSON+CSV.
 
 ## How to test Phase 4
 
@@ -116,7 +133,7 @@ npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 1. Open `/`. You land on **My Day** with seeded data.
 2. Top-right avatar → **Who are you?** → switch between Priya, Rahul and Varun. Rahul has an overdue task (red) and tasks due tomorrow (orange).
 3. Toggle dark mode (sun/moon icon).
-4. Click through the top tabs. Placeholders show which phase delivers each screen.
+4. Click through the top tabs — every screen from My Day through Settings is live (notifications inbox is still Phase 6).
 5. Resize to phone width: a bottom tab bar appears with a **More** menu.
 6. Database checks (SQL Editor):
    - `select * from activity_log order by created_at desc;` shows one row per seeded change.
@@ -143,7 +160,7 @@ npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 
 ```
 app/(app)/…            screens inside the shell (home = My Day)
-components/{ui,shell,home,identity,fun,board,task,editor,projects,command,backlog,cycles,standups,time}
+components/{ui,shell,home,identity,fun,board,task,editor,projects,command,backlog,cycles,standups,time,calendar,reports,activity,team,settings}
 lib/board/             filters, swimlanes, ranks (pure functions)
 lib/cycle.ts           naming, capacity, burndown, reports
 lib/hooks/             data hooks, realtime, presence

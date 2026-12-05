@@ -41,7 +41,6 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 - Project-specific status overrides are only partly handled; the all-projects board uses the workspace default statuses.
 - Project **Archive** sets the project status to `completed`; clients use `is_archived`. Deletes are soft (`deleted_at`).
 - @mention rows are written to `notifications`; the notification UI arrives in Phase 6.
-- Sound effects are deferred to Phase 5.
 - Story points are hidden unless `workspace.settings.story_points_enabled` is true.
 
 ## UI refresh
@@ -64,10 +63,26 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 ## Phase 4: My Day extras, Standups, Time
 
 - **No new migration.** Daily plans, standups, reactions, time logs and active timers were already in the core schema.
-- **Streak** counts consecutive calendar days with a standup, not workdays. Bumped only on the first post of the day.
+- **Streak** (Phase 4): counted consecutive calendar days. **Superseded in Phase 5** — now workdays (weekends don't break a streak).
 - **One timer per person** (`active_timers.user_id` is the primary key). Starting on another task stops and logs the previous one. Log `date` is workspace-today at stop. Runs shorter than 1 minute are discarded.
 - After **4 hours** a prompt asks to keep going (remembered per timer in `localStorage`) or trim to 4h and stop.
 - **Timesheet cell edit** deletes every log for that person/task/day and writes one manual row (or none if cleared). Fine for a 2–10 person team.
 - Standup **replies are omitted**; reactions only (same keys as comments: `like`, `love`, `celebrate`, `smile`, `support`, `seen`).
 - **Nudge** writes a `notifications` row (`type = nudge`). The inbox UI is Phase 6.
-- **Team Schedule** (calendar of plans) is Phase 5. The **10:00 IST standup reminder** is Phase 6.
+- The **10:00 IST standup reminder** is Phase 6.
+
+## Phase 5: Calendar, Reports, Activity, Team, Settings, gamification
+
+- **Client calendar export is print/PDF only.** PNG was skipped (no html-to-image dependency); the browser print stylesheet is enough to share with a client.
+- **Cycle time** is average days from `created_at` to `completed_at` by task type (not "To Do → Done" status hops). Recorded because the activity log doesn't always have a clean first-move-into-todo.
+- **Workload capacity** reuses the Phase 3 rule: 40h per person of open-task estimate minutes. Bars go red above 40h.
+- **Blocked** on the overdue table means the task has an open dependency (`task_dependencies` whose blocker is not done).
+- **Badges are SQL-only.** `user_badges` stays read-only to the app (open-mode select). Awards go through `award_badge` (security definer) and also write a `notifications` row for Phase 6.
+- **`award_task_xp` / badge triggers** run `AFTER UPDATE` on `tasks` (not `OF completed_at`). Postgres only matches column-list triggers against columns named in the UPDATE statement; `completed_at` is set by a BEFORE trigger when status moves to done, so `OF completed_at` never fired.
+- **Streak** counts consecutive workdays with a standup. Weekends don't break it (no holiday calendar yet). Bumped only on the first post of the day.
+- **Sounds** off by default (`settings.sounds_enabled`). WebAudio sine chimes — no audio files.
+- **Leaderboard** on by default (`settings.leaderboard_enabled !== false`). Tasks shipped this week, then total XP.
+- **Invites** write `workspace_invites` rows for when login lands; until then the app is open.
+- **Trash** restores soft-deletes from the last 30 days only; no purge UI.
+- **Task description templates** stay code-defined (`lib/task-templates.ts`); no Settings editor this phase.
+- **Auto-rollover** is stored in settings but not cron'd (same as Phase 3).
