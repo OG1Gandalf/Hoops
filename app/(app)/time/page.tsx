@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import { Timer } from "lucide-react";
-import { ComingSoon } from "@/components/fun/coming-soon";
+import { Suspense } from "react";
+import { TimesheetPage } from "@/components/time/timesheet-page";
 
 export const metadata: Metadata = { title: "Time" };
 
-export default function TimePage() {
+export default function Page() {
   return (
-    <ComingSoon
-      icon={Timer}
-      title="Time"
-      phase={4}
-      blurb="Timers, manual logs and the weekly timesheet."
-    />
+    <Suspense fallback={<p className="pt-10 text-sm text-muted-foreground">Loading timesheet</p>}>
+      <TimesheetPage />
+    </Suspense>
   );
 }

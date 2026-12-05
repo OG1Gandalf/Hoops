@@ -11,15 +11,20 @@ import {
   Megaphone,
   Palette,
   Paperclip,
+  Meh,
+  Moon,
   PenLine,
   Play,
   Scissors,
   Search,
+  Smile,
+  Thermometer,
   ThumbsUp,
   Timer,
   Video,
 } from "lucide-react";
-import type { Platform, StatusCategory, TaskPriority, TaskType } from "@/lib/types";
+import type { Mood, Platform, StatusCategory, TaskPriority, TaskType } from "@/lib/types";
+import { MOOD_KEYS } from "@/lib/types";
 
 export const TASK_TYPES: Record<TaskType, { label: string; icon: LucideIcon }> = {
   reel: { label: "Reel", icon: Clapperboard },
@@ -50,6 +55,16 @@ export const CATEGORY_CHIP: Record<StatusCategory, string> = {
   review: "bg-review/15 text-foreground ring-1 ring-review/40",
   done: "bg-done/15 text-foreground ring-1 ring-done/40",
 };
+
+export const MOODS: Record<Mood, { label: string; icon: LucideIcon }> = {
+  great: { label: "Great", icon: Smile },
+  good: { label: "Good", icon: ThumbsUp },
+  ok: { label: "OK", icon: Meh },
+  tired: { label: "Tired", icon: Moon },
+  sick: { label: "Sick", icon: Thermometer },
+};
+
+export { MOOD_KEYS };
 
 export const PLATFORMS: Record<Platform, { label: string; icon: LucideIcon }> = {
   instagram: { label: "Instagram", icon: Camera },

@@ -1,8 +1,7 @@
 "use client";
 
 import { formatDistanceToNow, parseISO } from "date-fns";
-import { Eye, Hand, Heart, PartyPopper, Pencil, Smile, SmilePlus, ThumbsUp, Trash2 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { Pencil, SmilePlus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { RichContent } from "@/components/editor/rich-content";
@@ -17,18 +16,10 @@ import { docToText, extractMentionIds, isDocEmpty } from "@/lib/mentions";
 import {
   addComment, deleteComment, editComment, notifyMentions, setReaction, type TaskComment,
 } from "@/lib/queries/task-details";
+import { REACTIONS } from "@/lib/reactions";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import type { Json } from "@/lib/supabase/database.types";
 import type { TaskCard } from "@/lib/types";
-
-const REACTIONS: { id: string; label: string; icon: LucideIcon }[] = [
-  { id: "like", label: "Like", icon: ThumbsUp },
-  { id: "love", label: "Love", icon: Heart },
-  { id: "celebrate", label: "Celebrate", icon: PartyPopper },
-  { id: "smile", label: "Smile", icon: Smile },
-  { id: "support", label: "Support", icon: Hand },
-  { id: "seen", label: "Seen", icon: Eye },
-];
 
 type Props = {
   task: TaskCard;

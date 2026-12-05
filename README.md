@@ -2,19 +2,21 @@
 
 Internal project-management app for a small digital marketing agency: Kanban boards, weekly cycles, daily standups, time tracking and reports, built around reels, posts, shoots and client approvals.
 
-> **Status: Phase 3 (Backlog & Weekly Cycles), open MVP.** There is **no login** yet: anyone who can reach the app can use it. A "Who are you?" menu in the top bar chooses whose day you see. Login (Google + magic link, invite-only) comes after the MVP has proven itself. See [DECISIONS.md](DECISIONS.md).
+> **Status: Phase 4 (My Day extras, Standups, Time), open MVP.** There is **no login** yet: anyone who can reach the app can use it. A "Who are you?" menu in the top bar chooses whose day you see. Login (Google + magic link, invite-only) comes after the MVP has proven itself. See [DECISIONS.md](DECISIONS.md).
 
 ## What works today
 
 - App shell: top navigation (tabs, search, settings, notifications, person switcher), mobile bottom tab bar, light/dark mode. Styled after a clean "ticket dashboard" look (grey canvas, white cards, periwinkle accent).
-- **My Day**: greeting, streak, standup status, my tasks (Overdue / Due today / This cycle / Later), active-cycle progress ring, hours logged this week, team pulse.
+- **My Day**: greeting, streak, inline standup (Yesterday / Today / Blockers + mood), today's plan (drag, time blocks, check off, pull from my tasks, play timer), my tasks (Overdue / Due today / This cycle / Later), active-cycle progress ring, hours logged this week, team pulse.
 - **Board**: Kanban with drag-and-drop (mouse, touch, keyboard), swimlanes, URL-saved filters, cycle selector, WIP counts, quick-add, live updates and presence avatars.
 - **Task drawer / page** (`?task=KEY`, `/task/KEY`): all properties, rich description with templates, subtasks, comments (mentions, reactions, edit/delete), attachments (upload + link cards), Activity tab.
 - **Projects**: create, edit, archive and delete clients and projects.
 - **Backlog**: ranked list of work that is not in a cycle, inline edits, multi-select bulk actions, drag into this week's cycle, capacity bar (40h per person), dump-an-idea box.
 - **Weekly Cycle**: create / start / complete a week, goal, days left, remaining-task burndown, load per person, blocked list, celebration summary, cycle history and velocity. One active cycle at a time. Rollover is manual (no Monday cron).
+- **Standups**: date picker, team feed with reactions, who hasn't posted + Nudge, last-14 history per person. Moods are Great / Good / OK / Tired / Sick (Lucide icons, no emoji).
+- **Time**: one running timer per person (survives refresh, 4h keep-or-trim prompt), weekly timesheet grid, CSV export, manual hours, Time tab on each task.
 - Done = confetti + XP. Command palette (`Ctrl/⌘+K`) and shortcuts (`C` new task).
-- Calendar, Standups, Time, Reports, Team, Activity and Settings are still Phase 4–6 placeholders.
+- Calendar, Reports, Team, Activity and Settings are still Phase 5–6 placeholders. Team Schedule on the calendar is Phase 5. The 10:00 IST standup reminder is Phase 6.
 - Full database schema, triggers, RLS and a small demo dataset (see below).
 
 ## Tech
@@ -44,7 +46,7 @@ Pick one:
 5. `supabase/migrations/20261205130000_phase2_activity_and_xp.sql` (**new in Phase 2**)
 6. `supabase/seed.sql` (demo data; run once)
 
-Phase 3 does **not** add a migration. Cycle reports are stored in `workspaces.settings`. Do not re-run `SETUP_ONCE.sql` on a project that already has the schema.
+Phase 3 and Phase 4 do **not** add migrations. Cycle reports are stored in `workspaces.settings`. Daily plans, standups, timers and time logs were already in the core schema. Do not re-run `SETUP_ONCE.sql` on a project that already has the schema.
 
 **B. Supabase CLI.**
 
@@ -74,6 +76,15 @@ If the keys or tables are missing, the app shows a friendly setup screen that sa
 ```bash
 npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 ```
+
+## How to test Phase 4
+
+1. Open `/home`. Post **Daily standup** (Yesterday / Today / Blockers, pick a mood). The card switches to posted; a streak toast appears on a first post of the day. **Edit** still works.
+2. **Today's plan**: **Pull from my tasks**, drag to reorder, set start/end times, tick an item done, add a custom block. Reload: the plan stays.
+3. Press the timer on a plan row or a My-tasks row. The chip in the top bar counts up. Reload the page: it is still running. Stop it; a log is saved.
+4. Open `/standups`. Switch dates. React to a teammate's post. **Nudge** someone who hasn't posted (writes a notification row; the bell UI is Phase 6). Open **Last 14** for another person.
+5. Open `/time`. Hours from the timer show on today's cell. Edit a cell (`1h 30m` or `90`) and blur. **CSV** downloads the week. Switch person in the dropdown.
+6. Open any task → **Time** tab: start/stop, add a manual row, delete your own log.
 
 ## How to test Phase 3
 
@@ -132,7 +143,7 @@ npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 
 ```
 app/(app)/…            screens inside the shell (home = My Day)
-components/{ui,shell,home,identity,fun,board,task,editor,projects,command,backlog,cycles}
+components/{ui,shell,home,identity,fun,board,task,editor,projects,command,backlog,cycles,standups,time}
 lib/board/             filters, swimlanes, ranks (pure functions)
 lib/cycle.ts           naming, capacity, burndown, reports
 lib/hooks/             data hooks, realtime, presence

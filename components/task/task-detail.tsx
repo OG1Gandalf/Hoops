@@ -26,6 +26,7 @@ import { TaskComments } from "./task-comments";
 import { TaskDescription } from "./task-description";
 import { TaskProperties } from "./task-properties";
 import { TaskSubtasks } from "./task-subtasks";
+import { TaskTime } from "./task-time";
 
 type Props = {
   taskKey: string;
@@ -114,12 +115,16 @@ function TaskDetailBody({
         <TabsList>
           <TabsTrigger value="comments">Comments</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>
+          <TabsTrigger value="time">Time</TabsTrigger>
         </TabsList>
         <TabsContent value="comments" className="pt-3">
           <TaskComments task={task} typingNames={typingNames} onTyping={setTyping} />
         </TabsContent>
         <TabsContent value="activity" className="pt-3">
           <ActivityFeed taskId={task.id} />
+        </TabsContent>
+        <TabsContent value="time" className="pt-3">
+          <TaskTime task={task} />
         </TabsContent>
       </Tabs>
     </div>

@@ -41,7 +41,7 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 - Project-specific status overrides are only partly handled; the all-projects board uses the workspace default statuses.
 - Project **Archive** sets the project status to `completed`; clients use `is_archived`. Deletes are soft (`deleted_at`).
 - @mention rows are written to `notifications`; the notification UI arrives in Phase 6.
-- Sound effects are deferred to Phase 5, the task Time tab to Phase 4.
+- Sound effects are deferred to Phase 5.
 - Story points are hidden unless `workspace.settings.story_points_enabled` is true.
 
 ## UI refresh
@@ -60,3 +60,14 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 - **Cycle reports** live in `workspaces.settings.cycle_reports` so Phase 3 needs no migration. A `cycles.report` column can wait.
 - Backlog grouping is visual; drag-to-reorder is enabled on the flat list only. Grouped rows still support checkbox bulk actions and "move to cycle".
 - Ideas dump creates a task in the workspace **Ideas** column of the first active project.
+
+## Phase 4: My Day extras, Standups, Time
+
+- **No new migration.** Daily plans, standups, reactions, time logs and active timers were already in the core schema.
+- **Streak** counts consecutive calendar days with a standup, not workdays. Bumped only on the first post of the day.
+- **One timer per person** (`active_timers.user_id` is the primary key). Starting on another task stops and logs the previous one. Log `date` is workspace-today at stop. Runs shorter than 1 minute are discarded.
+- After **4 hours** a prompt asks to keep going (remembered per timer in `localStorage`) or trim to 4h and stop.
+- **Timesheet cell edit** deletes every log for that person/task/day and writes one manual row (or none if cleared). Fine for a 2–10 person team.
+- Standup **replies are omitted**; reactions only (same keys as comments: `like`, `love`, `celebrate`, `smile`, `support`, `seen`).
+- **Nudge** writes a `notifications` row (`type = nudge`). The inbox UI is Phase 6.
+- **Team Schedule** (calendar of plans) is Phase 5. The **10:00 IST standup reminder** is Phase 6.

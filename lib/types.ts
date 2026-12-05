@@ -21,6 +21,9 @@ export type StatusCategory = "todo" | "in_progress" | "review" | "done";
 export type ProjectStatus = "active" | "on_hold" | "completed";
 export type CycleStatus = "planned" | "active" | "completed";
 
+export const MOOD_KEYS = ["great", "good", "ok", "tired", "sick"] as const;
+export type Mood = (typeof MOOD_KEYS)[number];
+
 export type Workspace = {
   id: string;
   name: string;

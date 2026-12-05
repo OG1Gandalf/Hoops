@@ -1,11 +1,18 @@
 import { differenceInCalendarDays, parseISO } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { MyDayData } from "@/lib/queries/my-day";
 import { formatDuration } from "@/lib/utils/dates";
 import { ProgressRing } from "./progress-ring";
 
-export function ThisWeek({ data, myMinutes }: { data: MyDayData; myMinutes: number }) {
-  const { cycle, today } = data;
+type Cycle = {
+  id: string;
+  name: string;
+  goal: string | null;
+  endDate: string;
+  done: number;
+  total: number;
+};
+
+export function ThisWeek({ cycle, today, myMinutes }: { cycle: Cycle | null; today: string; myMinutes: number }) {
   const daysLeft = cycle ? Math.max(0, differenceInCalendarDays(parseISO(cycle.endDate), parseISO(today))) : 0;
 
   return (

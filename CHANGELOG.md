@@ -1,5 +1,18 @@
 # Changelog
 
+## Phase 4: My Day extras, Standups, Time
+
+### Added
+- My Day: inline standup form (Yesterday / Today / Blockers + mood chips), daily plan with drag-and-drop, optional time blocks, check-off, pull-from-my-tasks, custom items, play/stop timer on linked tasks.
+- Standups page: date picker, team feed, icon reactions, who-hasn't-posted + Nudge, last-14 history per person. Consecutive-day streak on first post of the day.
+- Time: one active timer per person in the top bar (survives refresh), 4-hour keep-or-trim prompt, weekly timesheet grid with person switcher and CSV, Time tab on the task drawer/page (timer + manual logs).
+- Realtime invalidation for `standups` and `active_timers`.
+
+### Not yet
+- Team Schedule calendar (Phase 5).
+- 10:00 IST standup reminder cron (Phase 6).
+- Notification inbox for nudges (Phase 6); the row is written now.
+
 ## Phase 3: Backlog & Weekly Cycles
 
 ### Added

@@ -36,3 +36,25 @@ export function formatDuration(minutes: number): string {
   if (h === 0) return `${m}m`;
   return m === 0 ? `${h}h` : `${h}h ${m}m`;
 }
+
+/** Elapsed running time, `m:ss` or `h:mm:ss`. */
+export function formatElapsed(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const mm = String(m).padStart(2, "0");
+  const ss = String(s).padStart(2, "0");
+  return h > 0 ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
+}
+
+export function daysOfRange(start: string, end: string): string[] {
+  const out: string[] = [];
+  let cursor = parseISO(start);
+  const last = parseISO(end);
+  while (cursor <= last) {
+    out.push(format(cursor, "yyyy-MM-dd"));
+    cursor = addDays(cursor, 1);
+  }
+  return out;
+}

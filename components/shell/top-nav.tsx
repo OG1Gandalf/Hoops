@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { TimerChip } from "@/components/time/timer-chip";
 import { cn } from "@/lib/utils";
 import { IdentitySwitcher } from "./identity-switcher";
 import { Logo } from "./logo";
@@ -68,6 +69,7 @@ export function TopNav() {
         </nav>
 
         <div className="flex flex-1 items-center justify-end gap-2">
+          <TimerChip />
           <DropdownMenu>
             <DropdownMenuTrigger className={cn(circleButton, "hidden md:grid xl:hidden")} aria-label="Menu">
               <Menu />

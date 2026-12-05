@@ -1,22 +1,67 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { useIdentity } from "@/components/identity/identity-provider";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { MyDayData } from "@/lib/queries/my-day";
-import { greetingFor } from "@/lib/utils/dates";
+import { queryKeys } from "@/lib/hooks/query-keys";
+import { useToday } from "@/lib/hooks/use-today";
+import { useLookups, useTasks, useWorkspaceMeta } from "@/lib/hooks/use-workspace-data";
+import { fetchDailyPlan } from "@/lib/queries/plans";
+import { fetchStandupsForDate } from "@/lib/queries/standups";
+import { fetchTimeLogs } from "@/lib/queries/time";
+import { getBrowserSupabase } from "@/lib/supabase/browser";
+import { greetingFor, nowInTimeZone, weekRange } from "@/lib/utils/dates";
+import { DailyPlanCard } from "./daily-plan";
 import { MyTasks } from "./my-tasks";
 import { StandupCard } from "./standup-card";
 import { TeamPulse } from "./team-pulse";
 import { ThisWeek } from "./this-week";
 
-export function MyDayView({ data }: { data: MyDayData }) {
-  const { me, team, ready } = useIdentity();
+export function MyDayView() {
+  const { me, team, workspace, ready } = useIdentity();
+  const today = useToday();
+  const { hour } = nowInTimeZone(workspace.timezone);
+  const { meta } = useWorkspaceMeta();
+  const { tasks, isLoading: tasksLoading } = useTasks();
+  const { statusById } = useLookups();
+  const week = weekRange(today, workspace.week_starts_on);
 
-  if (!ready || !me) return <MyDaySkeleton />;
+  const standupsQuery = useQuery({
+    queryKey: queryKeys.standups(workspace.id, today),
+    queryFn: () => fetchStandupsForDate(getBrowserSupabase(), workspace.id, today),
+  });
+  const planQuery = useQuery({
+    queryKey: queryKeys.plan(workspace.id, me?.id ?? "", today),
+    queryFn: () => fetchDailyPlan(getBrowserSupabase(), workspace.id, me!.id, today),
+    enabled: Boolean(me),
+  });
+  const logsQuery = useQuery({
+    queryKey: queryKeys.timeLogsUser(workspace.id, me?.id ?? "", week.start, week.end),
+    queryFn: () => fetchTimeLogs(getBrowserSupabase(), workspace.id, { userId: me!.id, start: week.start, end: week.end }),
+    enabled: Boolean(me),
+  });
 
-  const greeting = greetingFor(data.hour);
-  const myTasks = data.tasks.filter((t) => t.assigneeId === me.id);
+  if (!ready || !me || tasksLoading) return <MyDaySkeleton />;
+
+  const greeting = greetingFor(hour);
+  const myTasks = tasks.filter((t) => t.assigneeId === me.id);
+  const standupUserIds = (standupsQuery.data ?? []).map((s) => s.userId);
+  const myStandup = (standupsQuery.data ?? []).find((s) => s.userId === me.id) ?? null;
+  const myMinutes = (logsQuery.data ?? []).reduce((sum, log) => sum + log.minutes, 0);
+
+  const active = meta.cycles.find((c) => c.status === "active") ?? null;
+  const cycleTasks = active ? tasks.filter((t) => t.cycleId === active.id) : [];
+  const cycle = active
+    ? {
+        id: active.id,
+        name: active.name,
+        goal: active.goal,
+        endDate: active.endDate,
+        total: cycleTasks.length,
+        done: cycleTasks.filter((t) => statusById.get(t.statusId)?.category === "done").length,
+      }
+    : null;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -25,31 +70,27 @@ export function MyDayView({ data }: { data: MyDayData }) {
           <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">
             {greeting.text}, {me.full_name.split(" ")[0]}
           </h1>
-          <p className="mt-1 text-sm font-medium text-muted-foreground">
-            {format(parseISO(data.today), "EEEE, d MMMM")}
-          </p>
+          <p className="mt-1 text-sm font-medium text-muted-foreground">{format(parseISO(today), "EEEE, d MMMM")}</p>
         </div>
-        <p
-          className="rounded-full bg-card px-3.5 py-1.5 text-sm font-bold shadow-xs ring-1 ring-border"
-          title="Consecutive workdays with a standup"
-        >
+        <p className="rounded-full bg-card px-3.5 py-1.5 text-sm font-bold shadow-xs ring-1 ring-border" title="Consecutive days with a standup">
           {me.current_streak}-day streak
         </p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <StandupCard posted={data.standupUserIds.includes(me.id)} />
+          <StandupCard posted={myStandup} tasks={tasks} planItems={planQuery.data?.items ?? []} />
+          <DailyPlanCard plan={planQuery.data ?? null} tasks={tasks} myTasks={myTasks} />
           <section aria-labelledby="my-tasks-heading" className="space-y-3">
             <h2 id="my-tasks-heading" className="text-lg font-extrabold">
               My tasks
             </h2>
-            <MyTasks tasks={myTasks} data={data} />
+            <MyTasks tasks={myTasks} today={today} activeCycleId={cycle?.id ?? null} />
           </section>
         </div>
         <div className="space-y-6">
-          <ThisWeek data={data} myMinutes={data.minutesThisWeek[me.id] ?? 0} />
-          <TeamPulse team={team} standupUserIds={data.standupUserIds} />
+          <ThisWeek cycle={cycle} today={today} myMinutes={myMinutes} />
+          <TeamPulse team={team} standupUserIds={standupUserIds} />
         </div>
       </div>
     </div>

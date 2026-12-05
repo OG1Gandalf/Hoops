@@ -103,6 +103,25 @@ export function useRealtimeSync() {
           refreshTask(taskId, false);
         },
       )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "standups", filter: `workspace_id=eq.${workspace.id}` },
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ["standups"] });
+          void queryClient.invalidateQueries({ queryKey: ["standup-history"] });
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "active_timers", filter: `workspace_id=eq.${workspace.id}` },
+        (change: Change) => {
+          const row = change.eventType === "DELETE" ? change.old : change.new;
+          const userId = asString(row.user_id);
+          if (userId) void queryClient.invalidateQueries({ queryKey: queryKeys.timer(userId) });
+          else void queryClient.invalidateQueries({ queryKey: ["timer"] });
+          void queryClient.invalidateQueries({ queryKey: ["time-logs"] });
+        },
+      )
       .subscribe();
 
     return () => {

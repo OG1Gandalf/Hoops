@@ -1,21 +1,29 @@
+"use client";
+
 import type { LucideIcon } from "lucide-react";
 import { AlarmClock, CalendarDays, CircleAlert, Rocket } from "lucide-react";
-import type { MyDayData, MyDayTask } from "@/lib/queries/my-day";
+import type { TaskCard } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useLookups } from "@/lib/hooks/use-workspace-data";
 import { TaskRow } from "./task-row";
 
-type Group = { id: string; title: string; icon: LucideIcon; tone: string; tasks: MyDayTask[] };
+type Group = { id: string; title: string; icon: LucideIcon; tone: string; tasks: TaskCard[] };
 
-function byDueDate(a: MyDayTask, b: MyDayTask) {
+function byDueDate(a: TaskCard, b: TaskCard) {
   return (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999");
 }
 
-function groupTasks(tasks: MyDayTask[], data: MyDayData): Group[] {
-  const open = tasks.filter((t) => t.statusCategory !== "done");
-  const overdue = open.filter((t) => t.dueDate && t.dueDate < data.today);
-  const dueToday = open.filter((t) => t.dueDate === data.today);
+function groupTasks(
+  tasks: TaskCard[],
+  today: string,
+  activeCycleId: string | null,
+  isDone: (task: TaskCard) => boolean,
+): Group[] {
+  const open = tasks.filter((t) => !isDone(t));
+  const overdue = open.filter((t) => t.dueDate && t.dueDate < today);
+  const dueToday = open.filter((t) => t.dueDate === today);
   const placed = new Set([...overdue, ...dueToday].map((t) => t.id));
-  const thisCycle = open.filter((t) => !placed.has(t.id) && data.cycle && t.cycleId === data.cycle.id);
+  const thisCycle = open.filter((t) => !placed.has(t.id) && activeCycleId && t.cycleId === activeCycleId);
   thisCycle.forEach((t) => placed.add(t.id));
   const later = open.filter((t) => !placed.has(t.id));
 
@@ -27,15 +35,16 @@ function groupTasks(tasks: MyDayTask[], data: MyDayData): Group[] {
   ].filter((g) => g.tasks.length > 0);
 }
 
-export function MyTasks({ tasks, data }: { tasks: MyDayTask[]; data: MyDayData }) {
-  const groups = groupTasks(tasks, data);
+export function MyTasks({ tasks, today, activeCycleId }: { tasks: TaskCard[]; today: string; activeCycleId: string | null }) {
+  const { statusById } = useLookups();
+  const groups = groupTasks(tasks, today, activeCycleId, (t) => statusById.get(t.statusId)?.category === "done");
 
   if (groups.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
         <p className="text-sm font-bold text-muted-foreground">All clear</p>
-        <p className="mt-2 font-bold">No tasks here… suspicious</p>
-        <p className="text-sm text-muted-foreground">Nothing is assigned to you right now. Enjoy it while it lasts!</p>
+        <p className="mt-2 font-bold">No tasks here</p>
+        <p className="text-sm text-muted-foreground">Nothing is assigned to you right now.</p>
       </div>
     );
   }
@@ -53,7 +62,7 @@ export function MyTasks({ tasks, data }: { tasks: MyDayTask[]; data: MyDayData }
           </h3>
           <ul className="space-y-2">
             {group.tasks.map((task) => (
-              <TaskRow key={task.id} task={task} today={data.today} />
+              <TaskRow key={task.id} task={task} today={today} />
             ))}
           </ul>
         </section>
