@@ -31,13 +31,23 @@ export function FiltersBar({ filters, onChange }: Props) {
   const { team, me } = useIdentity();
   const { meta } = useWorkspaceMeta();
   const [search, setSearch] = useState(filters.q);
+  const [seenQ, setSeenQ] = useState(filters.q);
+  // The last text we pushed into the URL: its echo must not overwrite what's being typed.
+  const [pushedQ, setPushedQ] = useState(filters.q);
 
-  // Keep the box in step with the URL (e.g. after "Clear filters").
-  useEffect(() => setSearch(filters.q), [filters.q]);
+  // Follow outside changes to the URL (e.g. "Clear filters", a pasted link).
+  if (filters.q !== seenQ) {
+    setSeenQ(filters.q);
+    if (filters.q !== pushedQ) setSearch(filters.q);
+  }
+
   // Push typing to the URL after a short pause.
   useEffect(() => {
     if (search === filters.q) return;
-    const id = window.setTimeout(() => onChange({ q: search }), 250);
+    const id = window.setTimeout(() => {
+      setPushedQ(search);
+      onChange({ q: search });
+    }, 250);
     return () => window.clearTimeout(id);
   }, [search, filters.q, onChange]);
 
@@ -177,6 +187,7 @@ export function FiltersBar({ filters, onChange }: Props) {
           className="rounded-full"
           onClick={() => {
             setSearch("");
+            setPushedQ("");
             onChange({
               assignees: [], client: null, type: null, priority: null, label: null,
               dueFrom: null, dueTo: null, mine: false, q: "",

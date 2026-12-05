@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useIdentity } from "@/components/identity/identity-provider";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 
@@ -15,7 +16,7 @@ type PresenceState = { id: string; name: string; avatarUrl: string | null; typin
 export function usePresence(topic: string | null) {
   const { me } = useIdentity();
   const [viewers, setViewers] = useState<Viewer[]>([]);
-  const [setTyping, setSetTyping] = useState<(typing: boolean) => void>(() => () => {});
+  const channelRef = useRef<RealtimeChannel | null>(null);
 
   const meId = me?.id ?? null;
   const meName = me?.full_name ?? "";
@@ -25,6 +26,7 @@ export function usePresence(topic: string | null) {
     if (!topic || !meId) return;
     const supabase = getBrowserSupabase();
     const channel = supabase.channel(`presence:${topic}`, { config: { presence: { key: meId } } });
+    channelRef.current = channel;
 
     channel
       .on("presence", { event: "sync" }, () => {
@@ -43,16 +45,20 @@ export function usePresence(topic: string | null) {
         }
       });
 
-    setSetTyping(() => (typing: boolean) => {
-      void channel.track({ id: meId, name: meName, avatarUrl: meAvatar, typing });
-    });
-
     return () => {
-      setViewers([]);
-      setSetTyping(() => () => {});
+      channelRef.current = null;
       void supabase.removeChannel(channel);
     };
   }, [topic, meId, meName, meAvatar]);
 
-  return { viewers, setTyping };
+  const setTyping = useCallback(
+    (typing: boolean) => {
+      const channel = channelRef.current;
+      if (!channel || !meId) return;
+      void channel.track({ id: meId, name: meName, avatarUrl: meAvatar, typing });
+    },
+    [meId, meName, meAvatar],
+  );
+
+  return { viewers: topic && meId ? viewers : [], setTyping };
 }

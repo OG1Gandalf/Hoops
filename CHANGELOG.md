@@ -1,5 +1,24 @@
 # Changelog
 
+## Phase 2: Tasks & Board
+
+### Added
+- Clients and projects: create, edit, archive, delete (type DELETE to confirm), friendly duplicate-key error, key auto-suggestion.
+- Kanban board (dnd-kit + Framer Motion): drag with mouse, touch or keyboard, optimistic moves with Undo, fractional ranks, WIP counts, swimlanes (assignee, client, priority, type), URL-saved filters, cycle selector, quick-add, card context menu, arrow-key navigation.
+- Task drawer and full page `/task/KEY`: every property, labels, watchers, blockers, estimate, due date with urgency colours.
+- Rich description (Tiptap) with autosave and per-type templates; subtasks with progress; comments with @mentions, reactions, edit/delete; attachments (upload, link cards, image thumbnails); Activity tab in plain English.
+- Realtime sync and presence (who is viewing, typing indicator).
+- Done celebration: confetti and XP (+10 once per task, awarded by a trigger).
+- Command palette (`Ctrl/⌘+K`), `C` shortcut and floating new-task button.
+- Migration `20261205130000_phase2_activity_and_xp.sql`: `activity_log.task_id`, actor header support, XP trigger.
+
+### Fixed
+- Command palette crashed when opened (cmdk items need a `<Command>` wrapper).
+- Instagram handle was shown as `@@handle`.
+
+### Not yet
+- Realtime and presence were not verified against a live Supabase Realtime server in development; do the two-browser test in the README.
+
 ## Phase 1: Foundation (open MVP, no login)
 
 ### Added

@@ -24,7 +24,22 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 
 - Product name is **Hoops** (chosen by the owner).
 - Next.js 16 with Cache Components is on (scaffold default). Data-reading components sit inside `Suspense` with skeleton fallbacks.
-- `lib/supabase/database.types.ts` is a hand-written subset until the project is linked; then regenerate with `supabase gen types`.
+- `lib/supabase/database.types.ts` is generated from the schema (`supabase gen types`); regenerate after each migration.
 - Dependencies are added only when first used (TanStack Query, react-hook-form, Framer Motion, dnd-kit, ... arrive in the phase that needs them).
 - The default 9-column content workflow from the spec is seeded as workspace-level statuses.
 - "Today" and the greeting hour are computed in the workspace timezone (Asia/Kolkata by default) on the server.
+
+## Phase 2: Tasks & Board
+
+- **All of the workspace's tasks are loaded once** (TanStack Query) and filtered, grouped and sorted in the browser. Fine for a team of 2-10; revisit if a workspace passes a few thousand tasks.
+- **Actor attribution without login**: the browser sends an `x-actor-id` header (the "Who are you?" person); SQL reads it with `request_actor_id()`, falling back to `updated_by`. Replaced by `auth.uid()` when login is added.
+- `activity_log` gained a `task_id` column so a task's Activity tab is one indexed query.
+- **Quick-add** is shown only on a single-project board without swimlanes. Elsewhere use **New task** or `C`.
+- A **client swimlane blocks dragging between lanes** (a task can't change client by drag). Other swimlanes change the matching field on drop.
+- Description edits are **last-write-wins** (no live co-editing).
+- Images in descriptions are inserted by URL only; file uploads live in the Attachments section.
+- Project-specific status overrides are only partly handled; the all-projects board uses the workspace default statuses.
+- Project **Archive** sets the project status to `completed`; clients use `is_archived`. Deletes are soft (`deleted_at`).
+- @mention rows are written to `notifications`; the notification UI arrives in Phase 6.
+- Sound effects are deferred to Phase 5, the task Time tab to Phase 4.
+- Story points are hidden unless `workspace.settings.story_points_enabled` is true.

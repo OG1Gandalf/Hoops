@@ -2,12 +2,16 @@
 
 Internal project-management app for a small digital marketing agency: Kanban boards, weekly cycles, daily standups, time tracking and reports, built around reels, posts, shoots and client approvals.
 
-> **Status: Phase 1 (Foundation), open MVP.** There is **no login** yet: anyone who can reach the app can use it. A "Who are you?" menu in the top bar chooses whose day you see. Login (Google + magic link, invite-only) comes after the MVP has proven itself. See [DECISIONS.md](DECISIONS.md).
+> **Status: Phase 2 (Tasks & Board), open MVP.** There is **no login** yet: anyone who can reach the app can use it. A "Who are you?" menu in the top bar chooses whose day you see. Login (Google + magic link, invite-only) comes after the MVP has proven itself. See [DECISIONS.md](DECISIONS.md).
 
 ## What works today
 
 - App shell: collapsible sidebar, top bar, mobile bottom tab bar, light/dark mode.
 - **My Day**: greeting, streak, standup status, my tasks (Overdue / Due today / This cycle / Later), active-cycle progress ring, hours logged this week, team pulse.
+- **Board**: Kanban with drag-and-drop (mouse, touch, keyboard), swimlanes, URL-saved filters, cycle selector, WIP counts, quick-add, live updates and presence avatars.
+- **Task drawer / page** (`?task=KEY`, `/task/KEY`): all properties, rich description with templates, subtasks, comments (mentions, reactions, edit/delete), attachments (upload + link cards), Activity tab.
+- **Projects**: create, edit, archive and delete clients and projects.
+- Done = confetti + XP. Command palette (`Ctrl/⌘+K`) and shortcuts (`C` new task).
 - All other menu items are friendly "coming in Phase N" placeholders.
 - Full database schema, triggers, RLS and a small demo dataset (see below).
 
@@ -35,7 +39,8 @@ Pick one:
 2. `supabase/migrations/20261205120100_triggers.sql`
 3. `supabase/migrations/20261205120200_rls.sql`
 4. `supabase/migrations/20261205120300_open_mode.sql`
-5. `supabase/seed.sql` (demo data; run once)
+5. `supabase/migrations/20261205130000_phase2_activity_and_xp.sql` (**new in Phase 2**)
+6. `supabase/seed.sql` (demo data; run once)
 
 **B. Supabase CLI.**
 
@@ -58,13 +63,27 @@ npm run dev                  # http://localhost:3000
 
 If the keys or tables are missing, the app shows a friendly setup screen that says what to do.
 
-### 4. Optional: generate full database types
+### 4. Optional: regenerate database types
 
-`lib/supabase/database.types.ts` is a small hand-written subset. Once the project is linked:
+`lib/supabase/database.types.ts` is generated from the schema. After a new migration:
 
 ```bash
 npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 ```
+
+## How to test Phase 2
+
+1. **Board**: open `/board`. Drag a card to another column and reload: it stays. Press `Space` on a focused card to drag with the keyboard.
+2. **Realtime (acceptance test)**: open the app in **two browsers** (or one normal + one private window), choose different people in *Who are you?*, and open the same board. Move a card in one; it moves in the other within a second. Both show presence avatars.
+   - Needs Realtime enabled for the tables (the core migration adds them to the `supabase_realtime` publication).
+3. **Activity**: open any task → **Activity** tab. Every change you made (status, assignee, due date, comments, attachments) is listed in plain English.
+4. **Done**: drag a card into *Published / Done* (or click **Mark done**): confetti and "+10 XP". Doing it again on the same task gives no extra XP.
+5. **Filters**: set Priority = High and Group by assignee; copy the URL into a new tab: same view.
+6. **Quick-add**: on a single-project board, click **Add task** at the bottom of a column, type, Enter.
+7. **New task**: press `C` anywhere, or the floating **+**.
+8. **Command palette**: `Ctrl/⌘+K`, type part of a task title, Enter.
+9. **Projects**: `/projects` → **New project**. Reusing a key like `SKY` shows a friendly error.
+10. **Attachments**: upload an image to a task; it shows a thumbnail. Paste a Figma/Drive/YouTube link for a link card. (Needs the private `attachments` bucket from the core migration.)
 
 ## How to test Phase 1
 
@@ -98,7 +117,9 @@ npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 
 ```
 app/(app)/…            screens inside the shell (home = My Day)
-components/{ui,shell,home,identity,fun}
+components/{ui,shell,home,identity,fun,board,task,editor,projects,command}
+lib/board/             filters, swimlanes, ranks (pure functions)
+lib/hooks/             data hooks, realtime, presence
 lib/queries/           all Supabase reads, typed
 lib/supabase/          client + database types
 supabase/migrations/   SQL migrations

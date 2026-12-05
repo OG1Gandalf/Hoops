@@ -38,17 +38,16 @@ type Props = {
 export function RichEditor({
   value, onChange, placeholder, people, ariaLabel, variant = "full", autoFocus, onSubmit, onTyping, onBlur, className, toolbarExtra, editorRef,
 }: Props) {
-  // Latest callbacks/people live in refs so the editor is created only once.
-  const peopleRef = useRef(people);
+  // Latest callbacks live in a ref so the editor isn't rebuilt on every render.
+  // `people` must be memoised by the caller (it only changes if the team does).
   const cbs = useRef({ onChange, onSubmit, onTyping, onBlur });
   useEffect(() => {
-    peopleRef.current = people;
     cbs.current = { onChange, onSubmit, onTyping, onBlur };
   });
 
   const extensions = useMemo(
-    () => buildExtensions({ placeholder, getPeople: () => peopleRef.current }),
-    [placeholder],
+    () => buildExtensions({ placeholder, getPeople: () => people }),
+    [placeholder, people],
   );
 
   const editor = useEditor({

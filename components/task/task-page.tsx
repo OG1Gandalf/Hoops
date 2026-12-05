@@ -11,7 +11,7 @@ export function TaskPage({ taskKey }: { taskKey: string }) {
   const router = useRouter();
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <Button variant="ghost" size="sm" render={<Link href="/board" />}>
+      <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/board" />}>
         <ArrowLeft aria-hidden /> Board
       </Button>
       <TaskDetail taskKey={taskKey} layout="page" onGone={() => router.push("/board")} />

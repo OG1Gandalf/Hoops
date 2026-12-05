@@ -66,11 +66,11 @@ export function BoardPage({ projectId }: { projectId: string | null }) {
         <BoardSkeleton />
       ) : projectMissing ? (
         <EmptyState emoji="🧭" title="That project doesn't exist" body="It may have been deleted.">
-          <Button render={<Link href="/board" />}>Back to all projects</Button>
+          <Button nativeButton={false} render={<Link href="/board" />}>Back to all projects</Button>
         </EmptyState>
       ) : meta.projects.length === 0 ? (
         <EmptyState emoji="🚀" title="Let's set up your first project" body="Add a client and a project, then the board comes alive.">
-          <Button render={<Link href="/projects" />}>Create a project</Button>
+          <Button nativeButton={false} render={<Link href="/projects" />}>Create a project</Button>
         </EmptyState>
       ) : (
         <>

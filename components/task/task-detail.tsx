@@ -52,7 +52,15 @@ export function TaskDetail({ taskKey, layout, onGone }: Props) {
     );
   }
 
-  return <TaskDetailBody task={task} description={detail.data?.description ?? null} layout={layout} onGone={onGone} />;
+  return (
+    <TaskDetailBody
+      task={task}
+      description={detail.data?.description ?? null}
+      descriptionLoading={detail.isPending}
+      layout={layout}
+      onGone={onGone}
+    />
+  );
 }
 
 function DetailSkeleton() {
@@ -66,8 +74,8 @@ function DetailSkeleton() {
 }
 
 function TaskDetailBody({
-  task, description, layout, onGone,
-}: { task: TaskCard; description: Json | null; layout: "drawer" | "page"; onGone: () => void }) {
+  task, description, descriptionLoading, layout, onGone,
+}: { task: TaskCard; description: Json | null; descriptionLoading: boolean; layout: "drawer" | "page"; onGone: () => void }) {
   const { me } = useIdentity();
   const { meta } = useWorkspaceMeta();
   const { statusById } = useLookups();
@@ -94,10 +102,10 @@ function TaskDetailBody({
 
   const typingNames = viewers.filter((v) => v.typing).map((v) => v.name.split(" ")[0]);
 
-  const properties = <TaskProperties task={task} />;
+  const properties = <TaskProperties task={task} columns={layout === "drawer" ? 2 : 1} />;
   const main = (
     <div className="space-y-6">
-      <TaskDescription key={task.id} task={task} description={description} />
+      {descriptionLoading ? <Skeleton className="h-40 w-full" /> : <TaskDescription key={task.id} task={task} description={description} />}
       <TaskSubtasks task={task} />
       <TaskAttachments task={task} />
       <Tabs defaultValue="comments">
@@ -118,7 +126,7 @@ function TaskDetailBody({
   return (
     <div className="space-y-5">
       <header className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={cn("flex flex-wrap items-center gap-2", layout === "drawer" && "pr-10")}>
           <span aria-hidden className="text-xl" title={type.label}>{type.emoji}</span>
           <span className="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-extrabold tabular-nums">{task.key}</span>
           <PresenceAvatars viewers={viewers} />
@@ -136,7 +144,7 @@ function TaskDetailBody({
               <Link2 aria-hidden />
             </Button>
             {layout === "drawer" ? (
-              <Button size="icon-sm" variant="ghost" aria-label="Open full page" title="Open full page" render={<Link href={`/task/${task.key}`} />}>
+              <Button size="icon-sm" variant="ghost" aria-label="Open full page" title="Open full page" nativeButton={false} render={<Link href={`/task/${task.key}`} />}>
                 <ExternalLink aria-hidden />
               </Button>
             ) : null}

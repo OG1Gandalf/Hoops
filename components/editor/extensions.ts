@@ -15,7 +15,6 @@ export function buildExtensions(options: { placeholder?: string; getPeople: () =
       link: {
         openOnClick: false,
         autolink: true,
-        protocols: ["http", "https", "mailto"],
         HTMLAttributes: { rel: "noopener noreferrer nofollow", target: "_blank" },
       },
     }),

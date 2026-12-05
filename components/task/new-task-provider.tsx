@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useIdentity } from "@/components/identity/identity-provider";
@@ -84,7 +84,7 @@ function NewTaskForm({ preset, onDone }: { preset: NewTaskPreset; onDone: () => 
   const firstStatus = (projectId: string) => statusesForBoard(meta, projectId)[0]?.id ?? "";
 
   const {
-    register, control, handleSubmit, watch, setValue, formState: { errors, isSubmitting },
+    register, control, handleSubmit, setValue, formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -98,7 +98,7 @@ function NewTaskForm({ preset, onDone }: { preset: NewTaskPreset; onDone: () => 
     },
   });
 
-  const projectId = watch("projectId");
+  const projectId = useWatch({ control, name: "projectId" });
   const statuses = statusesForBoard(meta, projectId || null);
 
   const onSubmit = handleSubmit(async (values) => {

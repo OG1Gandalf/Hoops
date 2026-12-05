@@ -21,20 +21,21 @@ import { useTaskActions } from "@/lib/hooks/use-task-actions";
 import { useLookups, useTasks, useWorkspaceMeta } from "@/lib/hooks/use-workspace-data";
 import { createLabel, setBlocker, setTaskLabel, setWatcher } from "@/lib/queries/task-details";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
+import { cn } from "@/lib/utils";
 import { PLATFORM_KEYS, PRIORITY_KEYS, TASK_TYPE_KEYS, type Platform, type TaskCard, type TaskPriority, type TaskType } from "@/lib/types";
 
 const LABEL_COLORS = ["#7C3AED", "#EC4899", "#38BDF8", "#F59E0B", "#22C55E", "#EF4444"];
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+function Row({ label, wide, children }: { label: string; wide?: boolean; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[6.5rem_1fr] items-center gap-2">
+    <div className={cn("grid content-start gap-1", wide && "sm:col-span-2")}>
       <dt className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{label}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
   );
 }
 
-export function TaskProperties({ task }: { task: TaskCard }) {
+export function TaskProperties({ task, columns = 1 }: { task: TaskCard; columns?: 1 | 2 }) {
   const { team, me, workspace } = useIdentity();
   const { meta } = useWorkspaceMeta();
   const { projectById, clientById } = useLookups();
@@ -58,7 +59,7 @@ export function TaskProperties({ task }: { task: TaskCard }) {
   const siblings = tasks.filter((t) => t.projectId === task.projectId && t.id !== task.id && t.parentTaskId !== task.id);
 
   return (
-    <dl className="grid gap-2.5">
+    <dl className={cn("grid gap-x-4 gap-y-3", columns === 2 && "sm:grid-cols-2")}>
       <Row label="Status">
         <OptionSelect
           aria-label="Status"
@@ -105,7 +106,7 @@ export function TaskProperties({ task }: { task: TaskCard }) {
           options={PRIORITY_KEYS.map((p) => ({ value: p, label: `${PRIORITIES[p].emoji} ${PRIORITIES[p].label}` }))}
         />
       </Row>
-      <Row label="Project">
+      <Row label="Project" wide>
         <p className="flex items-center gap-2 text-sm font-semibold">
           <span aria-hidden>{project?.emoji}</span>
           {project?.name}
@@ -167,13 +168,13 @@ export function TaskProperties({ task }: { task: TaskCard }) {
           />
         </Row>
       ) : null}
-      <Row label="Labels">
+      <Row label="Labels" wide>
         <LabelPicker task={task} />
       </Row>
-      <Row label="Watchers">
+      <Row label="Watchers" wide>
         <WatcherPicker task={task} meId={me?.id ?? null} />
       </Row>
-      <Row label="Parent task">
+      <Row label="Parent task" wide>
         <OptionSelect
           aria-label="Parent task"
           value={task.parentTaskId}
@@ -182,7 +183,7 @@ export function TaskProperties({ task }: { task: TaskCard }) {
           options={siblings.map((t) => ({ value: t.id, label: `${t.key} ${t.title}` }))}
         />
       </Row>
-      <Row label="Blocked by">
+      <Row label="Blocked by" wide>
         <BlockerPicker task={task} />
       </Row>
     </dl>

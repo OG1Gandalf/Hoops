@@ -6,7 +6,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { useNewTask } from "@/components/task/new-task-provider";
 import {
-  CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut,
+  Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut,
 } from "@/components/ui/command";
 import { NAV_ITEMS } from "@/components/shell/nav-items";
 import { TASK_TYPES } from "@/lib/domain";
@@ -49,6 +49,7 @@ export function CommandPalette() {
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen} title="Search and commands" description="Find a task, project or screen, or run a command">
+      <Command>
       <CommandInput placeholder="Search tasks, projects, screens…" />
       <CommandList>
         <CommandEmpty>Nothing found 🤷</CommandEmpty>
@@ -88,6 +89,7 @@ export function CommandPalette() {
           ))}
         </CommandGroup>
       </CommandList>
+      </Command>
     </CommandDialog>
   );
 }
