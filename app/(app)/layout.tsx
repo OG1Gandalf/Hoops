@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from "react";
-import { IdentityProvider } from "@/components/identity/identity-provider";
+import { AppClient } from "@/components/providers/app-client";
 import { SetupScreen } from "@/components/fun/setup-screen";
 import { AppShell } from "@/components/shell/app-shell";
 import { ShellSkeleton } from "@/components/shell/shell-skeleton";
@@ -24,8 +24,8 @@ async function ShellLoader({ children }: { children: ReactNode }) {
   }
 
   return (
-    <IdentityProvider team={loaded.team}>
+    <AppClient workspace={loaded.workspace} team={loaded.team}>
       <AppShell workspaceName={loaded.workspace.name}>{children}</AppShell>
-    </IdentityProvider>
+    </AppClient>
   );
 }

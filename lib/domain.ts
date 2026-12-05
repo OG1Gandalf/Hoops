@@ -1,4 +1,4 @@
-import type { StatusCategory, TaskPriority, TaskType } from "@/lib/supabase/database.types";
+import type { Platform, StatusCategory, TaskPriority, TaskType } from "@/lib/types";
 
 export const TASK_TYPES: Record<TaskType, { label: string; emoji: string }> = {
   reel: { label: "Reel", emoji: "🎞️" },
@@ -28,4 +28,14 @@ export const CATEGORY_CHIP: Record<StatusCategory, string> = {
   in_progress: "bg-progress/20 text-foreground ring-1 ring-progress/50",
   review: "bg-review/15 text-foreground ring-1 ring-review/40",
   done: "bg-done/15 text-foreground ring-1 ring-done/40",
+};
+
+export const PLATFORMS: Record<Platform, { label: string; emoji: string }> = {
+  instagram: { label: "Instagram", emoji: "📸" },
+  facebook: { label: "Facebook", emoji: "👍" },
+  youtube: { label: "YouTube", emoji: "▶️" },
+  linkedin: { label: "LinkedIn", emoji: "💼" },
+  google_ads: { label: "Google Ads", emoji: "🔍" },
+  meta_ads: { label: "Meta Ads", emoji: "📣" },
+  other: { label: "Other", emoji: "🌐" },
 };

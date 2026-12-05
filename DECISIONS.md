@@ -22,7 +22,7 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 
 ## App
 
-- Product name **Crew Board** is a placeholder; rename freely (`app/layout.tsx`, `components/shell/logo.tsx`).
+- Product name is **Hoops** (chosen by the owner).
 - Next.js 16 with Cache Components is on (scaffold default). Data-reading components sit inside `Suspense` with skeleton fallbacks.
 - `lib/supabase/database.types.ts` is a hand-written subset until the project is linked; then regenerate with `supabase gen types`.
 - Dependencies are added only when first used (TanStack Query, react-hook-form, Framer Motion, dnd-kit, ... arrive in the phase that needs them).

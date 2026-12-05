@@ -9,7 +9,7 @@ export function Logo({ showName = true, className }: { showName?: boolean; class
       >
         🎬
       </span>
-      {showName ? <span className="text-base font-extrabold tracking-tight">Crew Board</span> : null}
+      {showName ? <span className="text-base font-extrabold tracking-tight">Hoops</span> : null}
     </span>
   );
 }

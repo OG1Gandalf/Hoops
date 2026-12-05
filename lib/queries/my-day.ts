@@ -1,4 +1,4 @@
-import type { StatusCategory, TaskPriority, TaskType } from "@/lib/supabase/database.types";
+import type { StatusCategory, TaskPriority, TaskType } from "@/lib/types";
 import { nowInTimeZone, weekRange } from "@/lib/utils/dates";
 import { requireSupabase, unwrap } from "./errors";
 import { getWorkspaceAndTeam } from "./team";
@@ -85,11 +85,11 @@ export async function getMyDayData(): Promise<MyDayData> {
         id: t.id,
         key: `${project.key}-${t.number}`,
         title: t.title,
-        type: t.type,
-        priority: t.priority,
+        type: t.type as TaskType,
+        priority: t.priority as TaskPriority,
         statusName: status.name,
         statusEmoji: status.emoji,
-        statusCategory: status.category,
+        statusCategory: status.category as StatusCategory,
         assigneeId: t.assignee_id,
         dueDate: t.due_date,
         cycleId: t.cycle_id,

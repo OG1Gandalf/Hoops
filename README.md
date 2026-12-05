@@ -1,4 +1,4 @@
-# Crew Board
+# Hoops
 
 Internal project-management app for a small digital marketing agency: Kanban boards, weekly cycles, daily standups, time tracking and reports, built around reels, posts, shoots and client approvals.
 

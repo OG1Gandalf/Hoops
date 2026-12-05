@@ -2,6 +2,7 @@
 
 import { Bell, Search } from "lucide-react";
 import { toast } from "sonner";
+import { openCommandPalette } from "@/components/command/command-palette";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { IdentitySwitcher } from "./identity-switcher";
@@ -15,7 +16,7 @@ export function Topbar() {
 
       <button
         type="button"
-        onClick={() => toast("Search & commands are coming in Phase 2 🔎")}
+        onClick={openCommandPalette}
         className="ml-1 flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl border border-input bg-card px-3 text-sm text-muted-foreground outline-none transition-colors hover:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:w-96 md:max-w-md md:flex-none"
       >
         <Search className="size-4 shrink-0" aria-hidden />

@@ -11,7 +11,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Crew Board", template: "%s · Crew Board" },
+  title: { default: "Hoops", template: "%s · Hoops" },
   description: "Project management for a small digital marketing agency.",
 };
 
