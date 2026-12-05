@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import { Activity } from "lucide-react";
-import { ComingSoon } from "@/components/fun/coming-soon";
+import { Suspense } from "react";
+import { ActivityPage } from "@/components/activity/activity-page";
 
 export const metadata: Metadata = { title: "Activity" };
 
-export default function ActivityPage() {
+export default function Page() {
   return (
-    <ComingSoon
-      icon={Activity}
-      title="Activity"
-      phase={5}
-      blurb="A permanent log of who did what and when."
-    />
+    <Suspense fallback={<p className="pt-10 text-sm text-muted-foreground">Loading the log</p>}>
+      <ActivityPage />
+    </Suspense>
   );
 }

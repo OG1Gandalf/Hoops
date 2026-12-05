@@ -12,13 +12,16 @@ import type { Platform, TaskPriority, TaskType } from "@/lib/types";
 
 type FieldChange = { from?: unknown; to?: unknown; changed?: boolean };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 const str = (v: unknown) => (typeof v === "string" ? v : null);
 
-/** Human sentences for one log row ("moved it from Ideas to Shoot"). One row can yield several lines. */
+/**
+ * Human sentences for one task log row ("moved this to Shoot (from Ideas)"). One row can yield
+ * several lines. Pass `subject` (e.g. `VEGA-2 "Edit reel"`) to name the task instead of "this".
+ */
 export function useDescribeActivity() {
   const { team } = useIdentity();
   const { statusById, cycleById } = useLookups();
@@ -26,31 +29,34 @@ export function useDescribeActivity() {
   const nameOf = (id: unknown) => team.find((m) => m.id === id)?.full_name ?? "someone";
   const taskKeyOf = (id: unknown) => tasks.find((t) => t.id === id)?.key ?? "another task";
 
-  return (entry: ActivityEntry): string[] => {
+  return (entry: Pick<ActivityEntry, "entityType" | "action" | "changes">, subject?: string): string[] => {
     const changes = isRecord(entry.changes) ? entry.changes : {};
     const detail = (key: string) => str(changes[key]);
+    const it = subject ?? "this";
+    const theTask = subject ?? "this task";
+    const on = subject ? ` on ${subject}` : "";
 
     if (entry.entityType === "comment") {
-      if (entry.action === "commented") return ["added a comment"];
-      if (entry.action === "deleted") return ["deleted a comment"];
-      return ["edited a comment"];
+      if (entry.action === "commented") return [subject ? `commented on ${subject}` : "added a comment"];
+      if (entry.action === "deleted") return [`deleted a comment${on}`];
+      return [`edited a comment${on}`];
     }
 
     switch (entry.action) {
-      case "created": return ["created this task"];
-      case "deleted": return ["deleted this task"];
-      case "restored": return ["restored this task"];
-      case "subtask_added": return [`added subtask “${detail("title") ?? ""}”`];
-      case "subtask_completed": return [`completed subtask “${detail("title") ?? ""}”`];
-      case "subtask_reopened": return [`re-opened subtask “${detail("title") ?? ""}”`];
-      case "subtask_renamed": return [`renamed subtask “${detail("from") ?? ""}” to “${detail("to") ?? ""}”`];
-      case "subtask_removed": return [`removed subtask “${detail("title") ?? ""}”`];
-      case "attachment_added": return [`attached ${detail("file_name") ?? "a file"}`];
-      case "attachment_removed": return [`removed attachment ${detail("file_name") ?? ""}`];
-      case "label_added": return [`added the label “${detail("label") ?? ""}”`];
-      case "label_removed": return [`removed the label “${detail("label") ?? ""}”`];
-      case "dependency_added": return [`marked this as blocked by ${taskKeyOf(changes.blocked_by_task_id)}`];
-      case "dependency_removed": return [`removed the blocker ${taskKeyOf(changes.blocked_by_task_id)}`];
+      case "created": return [`created ${theTask}`];
+      case "deleted": return [`deleted ${theTask}`];
+      case "restored": return [`restored ${theTask}`];
+      case "subtask_added": return [`added subtask “${detail("title") ?? ""}”${on}`];
+      case "subtask_completed": return [`completed subtask “${detail("title") ?? ""}”${on}`];
+      case "subtask_reopened": return [`re-opened subtask “${detail("title") ?? ""}”${on}`];
+      case "subtask_renamed": return [`renamed subtask “${detail("from") ?? ""}” to “${detail("to") ?? ""}”${on}`];
+      case "subtask_removed": return [`removed subtask “${detail("title") ?? ""}”${on}`];
+      case "attachment_added": return [`attached ${detail("file_name") ?? "a file"}${subject ? ` to ${subject}` : ""}`];
+      case "attachment_removed": return [`removed attachment ${detail("file_name") ?? ""}${subject ? ` from ${subject}` : ""}`];
+      case "label_added": return [`added the label “${detail("label") ?? ""}”${subject ? ` to ${subject}` : ""}`];
+      case "label_removed": return [`removed the label “${detail("label") ?? ""}”${subject ? ` from ${subject}` : ""}`];
+      case "dependency_added": return [`marked ${it} as blocked by ${taskKeyOf(changes.blocked_by_task_id)}`];
+      case "dependency_removed": return [`removed the blocker ${taskKeyOf(changes.blocked_by_task_id)}${subject ? ` from ${subject}` : ""}`];
       default:
     }
 
@@ -62,29 +68,31 @@ export function useDescribeActivity() {
       const from = change.from;
       switch (field) {
         case "status_id": {
-          const verb = entry.action === "completed" ? "completed this and moved it to" : "moved this to";
+          const verb = entry.action === "completed" ? `completed ${it} and moved it to` : `moved ${it} to`;
           lines.push(`${verb} ${statusById.get(String(to))?.name ?? "another column"} (from ${statusById.get(String(from))?.name ?? "?"})`);
           break;
         }
         case "assignee_id":
-          lines.push(to ? `assigned this to ${nameOf(to)}` : `unassigned ${nameOf(from)}`);
+          lines.push(to ? `assigned ${it} to ${nameOf(to)}` : `unassigned ${nameOf(from)}${subject ? ` from ${subject}` : ""}`);
           break;
-        case "reporter_id": lines.push(`changed the reporter to ${to ? nameOf(to) : "nobody"}`); break;
+        case "reporter_id": lines.push(`changed the reporter${on} to ${to ? nameOf(to) : "nobody"}`); break;
         case "priority":
-          lines.push(`set priority to ${PRIORITIES[to as TaskPriority]?.label ?? String(to)}`);
+          lines.push(`set priority${on} to ${PRIORITIES[to as TaskPriority]?.label ?? String(to)}`);
           break;
-        case "type": lines.push(`changed the type to ${TASK_TYPES[to as TaskType]?.label ?? String(to)}`); break;
-        case "title": lines.push(`renamed this to “${String(to)}”`); break;
-        case "due_date": lines.push(to ? `set the due date to ${String(to)}` : "cleared the due date"); break;
-        case "publish_date": lines.push(to ? `set the publish date to ${String(to)}` : "cleared the publish date"); break;
-        case "platform": lines.push(to ? `set the platform to ${PLATFORMS[to as Platform]?.label ?? String(to)}` : "cleared the platform"); break;
+        case "type": lines.push(`changed the type${on} to ${TASK_TYPES[to as TaskType]?.label ?? String(to)}`); break;
+        case "title": lines.push(subject ? `renamed “${String(from)}” to “${String(to)}”` : `renamed this to “${String(to)}”`); break;
+        case "due_date": lines.push(to ? `set the due date${on} to ${String(to)}` : `cleared the due date${on}`); break;
+        case "publish_date": lines.push(to ? `set the publish date${on} to ${String(to)}` : `cleared the publish date${on}`); break;
+        case "platform":
+          lines.push(to ? `set the platform${on} to ${PLATFORMS[to as Platform]?.label ?? String(to)}` : `cleared the platform${on}`);
+          break;
         case "cycle_id":
-          lines.push(to ? `moved this into ${cycleById.get(String(to))?.name ?? "a cycle"}` : "moved this to the backlog");
+          lines.push(to ? `moved ${it} into ${cycleById.get(String(to))?.name ?? "a cycle"}` : `moved ${it} to the backlog`);
           break;
-        case "estimate_minutes": lines.push(to ? `set the estimate to ${formatDuration(Number(to))}` : "cleared the estimate"); break;
-        case "story_points": lines.push(to ? `set story points to ${String(to)}` : "cleared story points"); break;
-        case "parent_task_id": lines.push(to ? `made this a child of ${taskKeyOf(to)}` : "detached this from its parent"); break;
-        case "description": lines.push("edited the description"); break;
+        case "estimate_minutes": lines.push(to ? `set the estimate${on} to ${formatDuration(Number(to))}` : `cleared the estimate${on}`); break;
+        case "story_points": lines.push(to ? `set story points${on} to ${String(to)}` : `cleared story points${on}`); break;
+        case "parent_task_id": lines.push(to ? `made ${it} a child of ${taskKeyOf(to)}` : `detached ${it} from its parent`); break;
+        case "description": lines.push(`edited the description${on}`); break;
         case "completed_at": break; // covered by the status line
         default: break;
       }
