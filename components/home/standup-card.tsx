@@ -7,6 +7,7 @@ import { useIdentity } from "@/components/identity/identity-provider";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MOODS } from "@/lib/domain";
+import { showXp } from "@/lib/fun";
 import { queryKeys } from "@/lib/hooks/query-keys";
 import { useToday } from "@/lib/hooks/use-today";
 import { upsertStandup, type Standup } from "@/lib/queries/standups";
@@ -85,6 +86,7 @@ export function StandupCard({ posted, tasks, planItems }: Props) {
       setEditing(false);
       if (result.streak !== null) {
         toast.success(`${result.streak}-day streak`);
+        showXp(5);
         router.refresh();
       } else toast.success("Standup saved");
     } catch (error) {

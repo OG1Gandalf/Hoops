@@ -16,4 +16,13 @@ export const queryKeys = {
   standupHistory: (workspaceId: string, userId: string) => ["standup-history", workspaceId, userId] as const,
   plan: (workspaceId: string, userId: string, date: string) => ["plan", workspaceId, userId, date] as const,
   timer: (userId: string) => ["timer", userId] as const,
+  plansRange: (workspaceId: string, start: string, end: string) => ["plans-range", workspaceId, start, end] as const,
+  badges: () => ["badges"] as const,
+  earnedBadges: (workspaceId: string) => ["earned-badges", workspaceId] as const,
+  activityFeed: (workspaceId: string, filters: string) => ["activity-feed", workspaceId, filters] as const,
+  nameIndex: (workspaceId: string) => ["name-index", workspaceId] as const,
+  activeTimers: (workspaceId: string) => ["active-timers", workspaceId] as const,
+  members: (workspaceId: string) => ["members", workspaceId] as const,
+  invites: (workspaceId: string) => ["invites", workspaceId] as const,
+  trash: (workspaceId: string) => ["trash", workspaceId] as const,
 };

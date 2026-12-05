@@ -19,6 +19,7 @@ import { PlayTimerButton } from "@/components/time/timer-chip";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { confettiBurst, playSound } from "@/lib/fun";
 import { queryKeys } from "@/lib/hooks/query-keys";
 import { useOpenTask } from "@/lib/hooks/use-open-task";
 import { useToday } from "@/lib/hooks/use-today";
@@ -125,7 +126,16 @@ export function DailyPlanCard({ plan, tasks, myTasks }: Props) {
                   item={item}
                   task={item.taskId ? tasks.find((t) => t.id === item.taskId) : undefined}
                   onOpen={openTask}
-                  onToggle={(isDone) => void patchPlanItem(getBrowserSupabase(), item.id, { isDone }).then(refresh)}
+                  onToggle={(isDone) =>
+                    void patchPlanItem(getBrowserSupabase(), item.id, { isDone }).then(() => {
+                      if (isDone && items.every((i) => i.id === item.id || i.isDone)) {
+                        void confettiBurst();
+                        playSound("done");
+                        toast.success("Plan cleared. That's the whole day done.");
+                      }
+                      return refresh();
+                    })
+                  }
                   onTimes={(startTime, endTime) =>
                     void patchPlanItem(getBrowserSupabase(), item.id, { startTime, endTime }).then(refresh)
                   }

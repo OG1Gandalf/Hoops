@@ -16,6 +16,7 @@ import { useOpenTask } from "@/lib/hooks/use-open-task";
 import { useToday } from "@/lib/hooks/use-today";
 import { useActiveTimer, useElapsed } from "@/lib/hooks/use-timer";
 import { useTasks } from "@/lib/hooks/use-workspace-data";
+import { showXp } from "@/lib/fun";
 import { fetchTimeLogs, setTimesheetCell } from "@/lib/queries/time";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { daysOfRange, formatDuration, weekRange } from "@/lib/utils/dates";
@@ -83,6 +84,7 @@ export function TimesheetPage() {
         minutes: minutesValue,
       });
       await refresh();
+      if (minutesValue >= 1) showXp(2);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Couldn't save hours");
     }

@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useIdentity } from "@/components/identity/identity-provider";
+import { showXp } from "@/lib/fun";
 import { fetchActiveTimer, startTimer, stopTimer, type ActiveTimer } from "@/lib/queries/time";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { queryKeys } from "./query-keys";
@@ -69,7 +70,10 @@ export function useTimerActions() {
           capMinutes,
         });
         await invalidate();
-        if (stopped) toast.success("Timer saved");
+        if (stopped) {
+          toast.success("Timer saved");
+          if (Date.now() - Date.parse(stopped.startedAt) >= 60_000) showXp(2);
+        }
         return stopped;
       } catch (error) {
         toast.error(`Couldn't stop the timer: ${error instanceof Error ? error.message : "unknown error"}`);

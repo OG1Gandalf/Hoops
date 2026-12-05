@@ -13,6 +13,7 @@ import { formatDuration as formatHours, parseDuration } from "@/lib/duration";
 import { queryKeys } from "@/lib/hooks/query-keys";
 import { useActiveTimer, useElapsed } from "@/lib/hooks/use-timer";
 import { useToday } from "@/lib/hooks/use-today";
+import { showXp } from "@/lib/fun";
 import { addManualLog, deleteTimeLog, fetchTimeLogs } from "@/lib/queries/time";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import type { TaskCard } from "@/lib/types";
@@ -80,6 +81,7 @@ export function TaskTime({ task }: { task: TaskCard }) {
             setNote("");
             await refresh();
             toast.success("Hours added");
+            showXp(2);
           } catch (error) {
             toast.error(error instanceof Error ? error.message : "Couldn't add hours");
           }

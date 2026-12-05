@@ -1464,7 +1464,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      award_cycle_goal: {
+        Args: { p_cycle: string }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never

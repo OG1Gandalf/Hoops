@@ -89,6 +89,10 @@ export function useCycleActions() {
           actorId,
           weekStartsOn: workspace.week_starts_on,
         });
+        if (report.goalMet) {
+          const { error } = await getBrowserSupabase().rpc("award_cycle_goal", { p_cycle: args.cycle.id });
+          if (error) console.warn("award_cycle_goal failed (run the Phase 5 migration?)", error.message);
+        }
         await refresh();
         void confettiBurst();
         return report;

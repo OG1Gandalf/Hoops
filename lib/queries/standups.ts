@@ -1,4 +1,4 @@
-import { format, parseISO, subDays } from "date-fns";
+import { format, isWeekend, parseISO, subDays } from "date-fns";
 import type { Supabase } from "@/lib/supabase/client";
 import type { Mood } from "@/lib/types";
 import { unwrap } from "./errors";
@@ -125,8 +125,11 @@ async function bumpStreak(supabase: Supabase, userId: string, today: string): Pr
   const profile = await supabase.from("profiles").select("current_streak, longest_streak").eq("id", userId).single();
   if (profile.error) throw new Error(profile.error.message);
 
-  const yesterday = format(subDays(parseISO(today), 1), "yyyy-MM-dd");
-  const next = prev.data?.date === yesterday ? profile.data.current_streak + 1 : 1;
+  // Weekends don't break a streak: the last standup only has to be on or after the previous workday.
+  let previousWorkday = subDays(parseISO(today), 1);
+  while (isWeekend(previousWorkday)) previousWorkday = subDays(previousWorkday, 1);
+  const kept = prev.data !== null && prev.data.date >= format(previousWorkday, "yyyy-MM-dd");
+  const next = kept ? profile.data.current_streak + 1 : 1;
   const longest = Math.max(profile.data.longest_streak, next);
   const update = await supabase.from("profiles").update({ current_streak: next, longest_streak: longest }).eq("id", userId);
   if (update.error) throw new Error(update.error.message);
