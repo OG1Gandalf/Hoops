@@ -19,6 +19,7 @@ import { PRIORITIES, TASK_TYPES } from "@/lib/domain";
 import { useOpenTask } from "@/lib/hooks/use-open-task";
 import { useTaskActions } from "@/lib/hooks/use-task-actions";
 import { useTasks, useWorkspaceMeta } from "@/lib/hooks/use-workspace-data";
+import { enabledTaskTypes } from "@/lib/settings";
 import { PRIORITY_KEYS, TASK_TYPE_KEYS, type TaskPriority, type TaskType } from "@/lib/types";
 
 export type NewTaskPreset = { projectId?: string; statusId?: string };
@@ -71,11 +72,12 @@ type FormValues = z.infer<typeof schema>;
 
 function NewTaskForm({ preset, onDone }: { preset: NewTaskPreset; onDone: () => void }) {
   const pathname = usePathname();
-  const { me, team } = useIdentity();
+  const { me, team, workspace } = useIdentity();
   const { meta } = useWorkspaceMeta();
   const { tasks } = useTasks();
   const { createTask } = useTaskActions();
   const { openTask } = useOpenTask();
+  const typeOptions = enabledTaskTypes(workspace.settings);
 
   const projects = meta.projects.filter((p) => p.status !== "completed");
   const routeProject = /^\/projects\/([^/]+)/.exec(pathname)?.[1];
@@ -184,7 +186,7 @@ function NewTaskForm({ preset, onDone }: { preset: NewTaskPreset; onDone: () => 
                 aria-label="Type"
                 value={field.value}
                 onValueChange={(next) => field.onChange(next ?? "other")}
-                options={TASK_TYPE_KEYS.map((t) => ({ value: t, label: TASK_TYPES[t].label }))}
+                options={typeOptions.map((t) => ({ value: t, label: TASK_TYPES[t].label }))}
               />
             )}
           />

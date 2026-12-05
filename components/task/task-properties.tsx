@@ -20,9 +20,10 @@ import { useRefreshTask, useTaskExtras } from "@/lib/hooks/use-task-detail";
 import { useTaskActions } from "@/lib/hooks/use-task-actions";
 import { useLookups, useTasks, useWorkspaceMeta } from "@/lib/hooks/use-workspace-data";
 import { createLabel, setBlocker, setTaskLabel, setWatcher } from "@/lib/queries/task-details";
+import { enabledTaskTypes } from "@/lib/settings";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
-import { PLATFORM_KEYS, PRIORITY_KEYS, TASK_TYPE_KEYS, type Platform, type TaskCard, type TaskPriority, type TaskType } from "@/lib/types";
+import { PLATFORM_KEYS, PRIORITY_KEYS, type Platform, type TaskCard, type TaskPriority, type TaskType } from "@/lib/types";
 
 const LABEL_COLORS = ["#7C3AED", "#EC4899", "#38BDF8", "#F59E0B", "#22C55E", "#EF4444"];
 
@@ -95,7 +96,7 @@ export function TaskProperties({ task, columns = 1 }: { task: TaskCard; columns?
           aria-label="Type"
           value={task.type}
           onValueChange={(type) => type && void updateTask(task, { type: type as TaskType })}
-          options={TASK_TYPE_KEYS.map((t) => ({ value: t, label: TASK_TYPES[t].label }))}
+          options={enabledTaskTypes(workspace.settings, task.type).map((t) => ({ value: t, label: TASK_TYPES[t].label }))}
         />
       </Row>
       <Row label="Priority">

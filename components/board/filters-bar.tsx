@@ -12,7 +12,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { hasActiveFilters, type BoardFilters, type GroupBy } from "@/lib/board/filters";
 import { PRIORITIES, TASK_TYPES } from "@/lib/domain";
 import { useWorkspaceMeta } from "@/lib/hooks/use-workspace-data";
-import { PRIORITY_KEYS, TASK_TYPE_KEYS, type TaskPriority, type TaskType } from "@/lib/types";
+import { enabledTaskTypes } from "@/lib/settings";
+import { PRIORITY_KEYS, type TaskPriority, type TaskType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -28,7 +29,7 @@ const GROUP_OPTIONS: { value: GroupBy; label: string }[] = [
 ];
 
 export function FiltersBar({ filters, onChange }: Props) {
-  const { team, me } = useIdentity();
+  const { team, me, workspace } = useIdentity();
   const { meta } = useWorkspaceMeta();
   const [search, setSearch] = useState(filters.q);
   const [seenQ, setSeenQ] = useState(filters.q);
@@ -127,7 +128,7 @@ export function FiltersBar({ filters, onChange }: Props) {
         value={filters.type}
         onValueChange={(type) => onChange({ type: type as TaskType | null })}
         noneLabel="All types"
-        options={TASK_TYPE_KEYS.map((t) => ({ value: t, label: TASK_TYPES[t].label }))}
+        options={enabledTaskTypes(workspace.settings).map((t) => ({ value: t, label: TASK_TYPES[t].label }))}
       />
       <OptionSelect
         size="sm"

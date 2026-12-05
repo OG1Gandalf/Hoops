@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import { Settings } from "lucide-react";
-import { ComingSoon } from "@/components/fun/coming-soon";
+import { Suspense } from "react";
+import { SettingsPage } from "@/components/settings/settings-page";
 
 export const metadata: Metadata = { title: "Settings" };
 
-export default function SettingsPage() {
+export default function Page() {
   return (
-    <ComingSoon
-      icon={Settings}
-      title="Settings"
-      phase={5}
-      blurb="Workspace, workflow columns, clients, projects and trash."
-    />
+    <Suspense fallback={<p className="pt-10 text-sm text-muted-foreground">Loading settings</p>}>
+      <SettingsPage />
+    </Suspense>
   );
 }

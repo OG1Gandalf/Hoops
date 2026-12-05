@@ -30,6 +30,15 @@ export async function fetchActiveTimer(supabase: Supabase, userId: string): Prom
   return { userId: res.data.user_id, taskId: res.data.task_id, startedAt: res.data.started_at };
 }
 
+/** Every running timer in the workspace. */
+export async function fetchActiveTimers(supabase: Supabase, workspaceId: string): Promise<ActiveTimer[]> {
+  const rows = unwrap(
+    await supabase.from("active_timers").select("user_id, task_id, started_at").eq("workspace_id", workspaceId),
+    "active timers",
+  );
+  return rows.map((r) => ({ userId: r.user_id, taskId: r.task_id, startedAt: r.started_at }));
+}
+
 export async function fetchTimeLogs(
   supabase: Supabase,
   workspaceId: string,
