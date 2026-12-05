@@ -16,6 +16,7 @@ import { useOpenTask } from "@/lib/hooks/use-open-task";
 import { useToday } from "@/lib/hooks/use-today";
 import { useActiveTimer, useElapsed } from "@/lib/hooks/use-timer";
 import { useTasks } from "@/lib/hooks/use-workspace-data";
+import { downloadCsv, slug } from "@/lib/csv";
 import { showXp } from "@/lib/fun";
 import { fetchTimeLogs, setTimesheetCell } from "@/lib/queries/time";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
@@ -99,22 +100,14 @@ export function TimesheetPage() {
     .sort((a, b) => a.key.localeCompare(b.key));
 
   const exportCsv = () => {
-    const header = ["Task key", "Title", ...days, "Total minutes"];
-    const lines = [
-      header.map(csvCell).join(","),
-      ...rows.map((task) => {
-        const cells = days.map((day) => String(minutes.get(`${task.id}:${day}`) ?? 0));
-        const total = cells.reduce((sum, n) => sum + Number(n), 0);
-        return [task.key, task.title, ...cells, String(total)].map(csvCell).join(",");
+    downloadCsv(
+      `timesheet-${slug(viewing?.full_name ?? "team")}-${start}`,
+      ["Task key", "Title", ...days, "Total minutes"],
+      rows.map((task) => {
+        const cells = days.map((day) => minutes.get(`${task.id}:${day}`) ?? 0);
+        return [task.key, task.title, ...cells, cells.reduce((sum, n) => sum + n, 0)];
       }),
-    ];
-    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `timesheet-${(viewing?.full_name ?? "team").replace(/\s+/g, "-").toLowerCase()}-${start}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    );
   };
 
   return (
@@ -309,9 +302,4 @@ function HoursCell({ minutes, onSave }: { minutes: number; onSave: (minutes: num
       className="h-8 w-full min-w-[4.5rem] text-center tabular-nums"
     />
   );
-}
-
-function csvCell(value: string) {
-  if (/[",\n]/.test(value)) return `"${value.replaceAll('"', '""')}"`;
-  return value;
 }
