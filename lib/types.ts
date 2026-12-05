@@ -78,6 +78,14 @@ export type Project = {
 
 export type Label = { id: string; name: string; color: string };
 
+export type CycleReport = {
+  completed: number;
+  unfinished: number;
+  hoursLogged: number;
+  topContributorId: string | null;
+  goalMet: boolean;
+};
+
 export type Cycle = {
   id: string;
   name: string;
@@ -85,6 +93,8 @@ export type Cycle = {
   startDate: string;
   endDate: string;
   status: CycleStatus;
+  completedAt: string | null;
+  report: CycleReport | null;
 };
 
 /** A task as shown on a board card. Heavy fields (description) are loaded on demand. */

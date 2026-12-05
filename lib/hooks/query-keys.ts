@@ -7,4 +7,6 @@ export const queryKeys = {
   attachments: (taskId: string) => ["task", taskId, "attachments"] as const,
   activity: (taskId: string) => ["task", taskId, "activity"] as const,
   extras: (taskId: string) => ["task", taskId, "extras"] as const,
+  timeLogs: (workspaceId: string, start: string, end: string) => ["time-logs", workspaceId, start, end] as const,
+  blockers: (workspaceId: string, cycleId: string) => ["blockers", workspaceId, cycleId] as const,
 };

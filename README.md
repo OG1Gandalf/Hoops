@@ -2,7 +2,7 @@
 
 Internal project-management app for a small digital marketing agency: Kanban boards, weekly cycles, daily standups, time tracking and reports, built around reels, posts, shoots and client approvals.
 
-> **Status: Phase 2 (Tasks & Board), open MVP.** There is **no login** yet: anyone who can reach the app can use it. A "Who are you?" menu in the top bar chooses whose day you see. Login (Google + magic link, invite-only) comes after the MVP has proven itself. See [DECISIONS.md](DECISIONS.md).
+> **Status: Phase 3 (Backlog & Weekly Cycles), open MVP.** There is **no login** yet: anyone who can reach the app can use it. A "Who are you?" menu in the top bar chooses whose day you see. Login (Google + magic link, invite-only) comes after the MVP has proven itself. See [DECISIONS.md](DECISIONS.md).
 
 ## What works today
 
@@ -11,8 +11,10 @@ Internal project-management app for a small digital marketing agency: Kanban boa
 - **Board**: Kanban with drag-and-drop (mouse, touch, keyboard), swimlanes, URL-saved filters, cycle selector, WIP counts, quick-add, live updates and presence avatars.
 - **Task drawer / page** (`?task=KEY`, `/task/KEY`): all properties, rich description with templates, subtasks, comments (mentions, reactions, edit/delete), attachments (upload + link cards), Activity tab.
 - **Projects**: create, edit, archive and delete clients and projects.
+- **Backlog**: ranked list of work that is not in a cycle, inline edits, multi-select bulk actions, drag into this week's cycle, capacity bar (40h per person), dump-an-idea box.
+- **Weekly Cycle**: create / start / complete a week, goal, days left, remaining-task burndown, load per person, blocked list, celebration summary, cycle history and velocity. One active cycle at a time. Rollover is manual (no Monday cron).
 - Done = confetti + XP. Command palette (`Ctrl/⌘+K`) and shortcuts (`C` new task).
-- All other menu items are friendly "coming in Phase N" placeholders.
+- Calendar, Standups, Time, Reports, Team, Activity and Settings are still Phase 4–6 placeholders.
 - Full database schema, triggers, RLS and a small demo dataset (see below).
 
 ## Tech
@@ -42,6 +44,8 @@ Pick one:
 5. `supabase/migrations/20261205130000_phase2_activity_and_xp.sql` (**new in Phase 2**)
 6. `supabase/seed.sql` (demo data; run once)
 
+Phase 3 does **not** add a migration. Cycle reports are stored in `workspaces.settings`. Do not re-run `SETUP_ONCE.sql` on a project that already has the schema.
+
 **B. Supabase CLI.**
 
 ```bash
@@ -70,6 +74,17 @@ If the keys or tables are missing, the app shows a friendly setup screen that sa
 ```bash
 npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 ```
+
+## How to test Phase 3
+
+1. Open `/backlog`. Seeded ideas sit in the ranked list; this week's cycle is the panel at the top with a capacity bar (3 people × 40h).
+2. Drag **Brochure design** (or another backlog row) onto the cycle panel. Reload: it stays in the cycle. Drag it back to the list.
+3. Tick two rows → **Move to cycle** / **Assign** / **Priority**. Undo on the toast restores them.
+4. Type an idea in **Dump an idea** and submit: it lands in the Ideas column of the first active project.
+5. Open `/cycles`. The active week shows the goal, days left, progress, burndown and load per person.
+6. **Complete cycle**. Leave the default "Next cycle". Unfinished tasks appear on the planned next week; a celebration dialog lists shipped / hours / top contributor.
+7. History at the bottom of `/cycles` shows the completed week. Create a new cycle with **New cycle** (auto-named `Week N · dates`).
+8. Confirm only one cycle can be active: with one running, **Start cycle** on a planned week is disabled.
 
 ## How to test Phase 2
 
@@ -117,8 +132,9 @@ npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 
 ```
 app/(app)/…            screens inside the shell (home = My Day)
-components/{ui,shell,home,identity,fun,board,task,editor,projects,command}
+components/{ui,shell,home,identity,fun,board,task,editor,projects,command,backlog,cycles}
 lib/board/             filters, swimlanes, ranks (pure functions)
+lib/cycle.ts           naming, capacity, burndown, reports
 lib/hooks/             data hooks, realtime, presence
 lib/queries/           all Supabase reads, typed
 lib/supabase/          client + database types

@@ -170,6 +170,7 @@ export type NewTask = {
   assigneeId?: string | null;
   cycleId?: string | null;
   boardRank?: string | null;
+  backlogRank?: string | null;
   dueDate?: string | null;
   publishDate?: string | null;
   platform?: Platform | null;
@@ -194,6 +195,7 @@ export async function insertTask(supabase: Supabase, task: NewTask, actorId: str
     updated_by: actorId,
     cycle_id: task.cycleId ?? null,
     board_rank: task.boardRank ?? null,
+    backlog_rank: task.backlogRank ?? null,
     due_date: task.dueDate ?? null,
     publish_date: task.publishDate ?? null,
     platform: task.platform ?? null,

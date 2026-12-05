@@ -50,3 +50,13 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 - Navigation is a top bar. Six tabs are shown at wide screens (My Day, Board, Projects, Backlog, Weekly Cycle, Calendar) and the rest live under "More"; Settings is the gear icon. Between tablet and laptop widths the tabs collapse into a menu button; phones keep the bottom tab bar.
 - Emoji is not used anywhere in the product. Task types, platforms and empty states use Lucide icons; comment reactions store keys like `like` and `love`. The `emoji` database columns stay (no rename) but are empty.
 - The app name is shown lowercase ("hoops") in the logo, like the reference wordmark.
+
+## Phase 3: Backlog & Weekly Cycles
+
+- **Capacity is 40 hours per person.** There is no `available_hours` column; the bar is `team size × 40`. Over 80% is "busy" (amber), over 100% is over capacity (hot).
+- **Rollover is manual only.** Completing a cycle asks where unfinished work goes: next planned cycle (default; created if missing) or the backlog. No Monday cron.
+- **Burndown is remaining task count**, not estimate hours. A task drops off the actual line on the UTC date of `completed_at`. Future days have no actual point.
+- **Goal met** means every task in the cycle was done at complete time (and a goal text was set). That is also the "streak kept" badge. No separate streak counter for cycles.
+- **Cycle reports** live in `workspaces.settings.cycle_reports` so Phase 3 needs no migration. A `cycles.report` column can wait.
+- Backlog grouping is visual; drag-to-reorder is enabled on the flat list only. Grouped rows still support checkbox bulk actions and "move to cycle".
+- Ideas dump creates a task in the workspace **Ideas** column of the first active project.

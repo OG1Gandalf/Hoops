@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import { Rocket } from "lucide-react";
-import { ComingSoon } from "@/components/fun/coming-soon";
+import { Suspense } from "react";
+import { CyclePage } from "@/components/cycles/cycle-page";
 
 export const metadata: Metadata = { title: "Weekly Cycle" };
 
-export default function WeeklyCyclePage() {
+export default function Page() {
   return (
-    <ComingSoon
-      icon={Rocket}
-      title="Weekly Cycle"
-      phase={3}
-      blurb="Plan the week, watch the burndown, and celebrate when it's shipped."
-    />
+    <Suspense fallback={<p className="pt-10 text-sm text-muted-foreground">Loading cycles</p>}>
+      <CyclePage />
+    </Suspense>
   );
 }

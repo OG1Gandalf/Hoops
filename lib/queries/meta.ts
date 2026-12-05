@@ -1,10 +1,11 @@
 import type { Supabase } from "@/lib/supabase/client";
+import { reportsFromSettings } from "@/lib/cycle";
 import type { StatusCategory, WorkspaceMeta, ProjectStatus, CycleStatus } from "@/lib/types";
 import { unwrap } from "./errors";
 
 /** Workflow columns, clients, projects, labels and cycles for a workspace. */
 export async function fetchWorkspaceMeta(supabase: Supabase, workspaceId: string): Promise<WorkspaceMeta> {
-  const [statuses, clients, projects, labels, cycles] = await Promise.all([
+  const [statuses, clients, projects, labels, cycles, workspace] = await Promise.all([
     supabase
       .from("workflow_statuses")
       .select("id, project_id, name, emoji, color, position, category, wip_limit")
@@ -25,11 +26,18 @@ export async function fetchWorkspaceMeta(supabase: Supabase, workspaceId: string
     supabase.from("labels").select("id, name, color").eq("workspace_id", workspaceId).order("name"),
     supabase
       .from("cycles")
-      .select("id, name, goal, start_date, end_date, status")
+      .select("id, name, goal, start_date, end_date, status, completed_at")
       .eq("workspace_id", workspaceId)
       .is("deleted_at", null)
       .order("start_date", { ascending: false }),
+    supabase.from("workspaces").select("settings").eq("id", workspaceId).maybeSingle(),
   ]);
+
+  const settings =
+    workspace.data?.settings && typeof workspace.data.settings === "object" && !Array.isArray(workspace.data.settings)
+      ? (workspace.data.settings as Record<string, unknown>)
+      : {};
+  const reports = reportsFromSettings(settings);
 
   return {
     statuses: unwrap(statuses, "workflow statuses").map((s) => ({
@@ -74,6 +82,8 @@ export async function fetchWorkspaceMeta(supabase: Supabase, workspaceId: string
       startDate: c.start_date,
       endDate: c.end_date,
       status: c.status as CycleStatus,
+      completedAt: c.completed_at,
+      report: reports[c.id] ?? null,
     })),
   };
 }

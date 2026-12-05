@@ -13,6 +13,10 @@ export function sortByBoardRank<T extends Ranked & { createdAt: string }>(tasks:
   return [...tasks].sort((a, b) => compareRank(a.boardRank, b.boardRank) || a.createdAt.localeCompare(b.createdAt));
 }
 
+export function sortByBacklogRank<T extends { backlogRank: string | null; createdAt: string }>(tasks: T[]): T[] {
+  return [...tasks].sort((a, b) => compareRank(a.backlogRank, b.backlogRank) || a.createdAt.localeCompare(b.createdAt));
+}
+
 function isStrictlyAscending(column: Ranked[]): boolean {
   let previous: string | null = null;
   for (const task of column) {
@@ -53,4 +57,12 @@ export function planInsert(column: Ranked[], index: number): RankPlan {
     k += 1;
   });
   return { rank: keys[at], rerank };
+}
+
+/** Same as planInsert, but the rank lives on `backlogRank`. */
+export function planBacklogInsert(column: { id: string; backlogRank: string | null }[], index: number): RankPlan {
+  return planInsert(
+    column.map((task) => ({ id: task.id, boardRank: task.backlogRank })),
+    index,
+  );
 }

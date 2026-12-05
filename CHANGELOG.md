@@ -1,5 +1,16 @@
 # Changelog
 
+## Phase 3: Backlog & Weekly Cycles
+
+### Added
+- Backlog: fractional `backlog_rank` drag-and-drop, group by project/client, inline title/assignee/priority/estimate/due, multi-select bulk actions (move to cycle, assign, priority, label, delete), cycle drop panel with a 40h-per-person capacity bar, dump-an-idea input.
+- Weekly Cycle: create (auto-named), start (one active), complete with unfinished → next cycle (default) or backlog, remaining-task burndown, load per person, blocked list, celebration summary, history and velocity.
+- Cycle reports saved on `workspaces.settings.cycle_reports` (no new table).
+
+### Not yet
+- Monday auto-rollover cron (deferred; complete the week by hand).
+- Per-person weekly hours (everyone is 40h).
+
 ## Removed emoji
 
 ### Changed
