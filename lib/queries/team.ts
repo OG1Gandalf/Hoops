@@ -1,12 +1,13 @@
 import { cache } from "react";
 import type { TeamMember, Workspace } from "@/lib/types";
-import { requireSupabase, unwrap } from "./errors";
+import { unwrap } from "./errors";
+import { requireSupabase } from "./server";
 
 export type { TeamMember, Workspace };
 
 /** The (single) workspace plus its active members. Cached per request. */
 export const getWorkspaceAndTeam = cache(async (): Promise<{ workspace: Workspace; team: TeamMember[] }> => {
-  const supabase = requireSupabase();
+  const supabase = await requireSupabase();
 
   const workspaces = unwrap(
     await supabase.from("workspaces").select("id, name, timezone, week_starts_on, settings").order("created_at").limit(1),

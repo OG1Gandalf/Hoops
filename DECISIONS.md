@@ -4,13 +4,16 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 
 ## Scope changes requested by the owner
 
-- **No login for the MVP.** Google sign-in, magic link, the invite gate and onboarding are postponed until the MVP is validated. The app is open; the top-bar "Who are you?" menu picks the current person (saved in the browser's localStorage). Not a security boundary.
 - **Minimal demo data** instead of the ~40-task dataset in the spec. 3 people, 2 clients, 8 tasks.
+- **Phase 6 deferred** (notifications/email/WhatsApp/PWA/crons) — paid APIs. See below.
+- **Google Auth** started after Phase 5 (AUTH.md). Magic link is out of scope for this pass.
 
 ## Database
 
-- `profiles.id` is its own uuid, not `auth.users.id`. A nullable, unique `auth_user_id` links a profile to Supabase Auth when login is added, so no data migration will be needed.
-- **Open-mode RLS** is isolated in `20261205120300_open_mode.sql` (policies named `open_mode_*`). The real membership policies already exist in `20261205120200_rls.sql` and take over once the open-mode policies are dropped.
+- `profiles.id` stays the app identity (existing FKs). A nullable unique `auth_user_id` still bridges to `auth.users`. **New Google users** get `id = auth.uid()` and `auth_user_id = auth.uid()` so AUTH.md's "profile id = auth id" holds going forward without rewriting historical FKs. `current_profile_id()` matches either.
+- Seed/demo people keep their original uuids; signing in with a matching email links via `handle_new_user`. Seed emails are `@example.com` — invite the real Google address (or use `AUTH_MODE=open` / `ADMIN_EMAILS` for bootstrap).
+- **Open-mode RLS** (`open_mode_*` policies from `20261205120300_open_mode.sql`) is **dropped** by `20261205160000_auth_google.sql`. Membership RLS from `20261205120200_rls.sql` is the only path.
+- Auth admit path uses service-role RPC `admit_user_to_workspace` after OAuth (invite / open / admin bootstrap).
 - With no login, the activity-log actor can't come from `auth.uid()`. Tracked tables (`tasks`, `projects`, `clients`, `cycles`) have an `updated_by` column; the trigger uses `auth.uid()`'s profile when present, otherwise `updated_by`, `author_id`, `user_id` or `reporter_id`. The app must set `updated_by` on writes.
 - Child tables (subtasks, comments, attachments, ...) carry `workspace_id` as the spec requires, but a trigger always overwrites it from the parent so it can't be forged.
 - `activity_log` has no foreign keys and no `updated_at` (immutable ledger). Updates, deletes and truncates are blocked by trigger as well as RLS.
@@ -22,12 +25,16 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 
 ## App
 
-- Product name is **Hoops** (chosen by the owner).
+- Product name is **Hoops** (chosen by the owner). Use **Hoops** on Google OAuth consent, not CrewBoard.
 - Next.js 16 with Cache Components is on (scaffold default). Data-reading components sit inside `Suspense` with skeleton fallbacks.
 - `lib/supabase/database.types.ts` is generated from the schema (`supabase gen types`); regenerate after each migration.
 - Dependencies are added only when first used (TanStack Query, react-hook-form, Framer Motion, dnd-kit, ... arrive in the phase that needs them).
 - The default 9-column content workflow from the spec is seeded as workspace-level statuses.
 - "Today" and the greeting hour are computed in the workspace timezone (Asia/Kolkata by default) on the server.
+- **Auth (Checkpoint 2):** `@supabase/ssr` + cookie/PKCE sessions; middleware refreshes session and gates routes; `AUTH_MODE` (`invite_only`|`open`) + `ADMIN_EMAILS`; "Who are you?" localStorage picker removed — identity comes from the signed-in profile.
+- **Auth (Checkpoint 3):** 3-step onboarding (resume via `onboarding_step`), `/profile` (edit, avatar crop/upload, notification prefs, download/delete), teammate `/team/[id]` stays public-fields only.
+- **Auth (Checkpoint 4):** Sensitive columns revoked from `authenticated` SELECT; owners use `get_my_private_profile()`. Playwright E2E deferred until local Supabase/Docker is available; coverage is unit tests + `GO_LIVE.md` manual Google script. Test login only when `NODE_ENV===test`.
+- **Legal drafts** (`/privacy`, `/terms`) are placeholders with `[Company legal name]`, `[Contact email]`, `[Address]`. **Owner must review before public launch**, ideally with legal advice under India's DPDP Act. Not legal advice from engineering.
 
 ## Phase 2: Tasks & Board
 
@@ -92,3 +99,10 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 - **Skipped for now** (owner request, Dec 2026): in-app bell, Resend email, WhatsApp Cloud API, crons and PWA. Reason: email/WhatsApp need paid or business accounts; scheduled jobs need Edge Functions / pg_cron setup.
 - Mentions, nudges and badge unlocks still **write** `notifications` rows. The bell UI stays a placeholder toast until this phase is picked up.
 - When resumed: ask again before enabling Resend or WhatsApp; in-app + PWA can ship without those keys.
+
+## QA / test suite (Phase 0 confirm, Dec 2026)
+
+- **Test database (Option B, owner confirm):** use a **dedicated remote Supabase test project** (no Docker). `.env.test` + `HOOPS_USE_REMOTE_TEST_DB=1`. Guard **refuses** if test host equals `.env.local` (app/prod). Local Docker remains optional later.
+- **PROMPT.md missing** — until restored, behaviour truth is DECISIONS.md + AUTH.md + README + the QA use-case catalogue in TEST_PLAN.md.
+- **Phase 6 UCs (bell / Resend / WhatsApp / PWA)** stay deferred in the suite; still assert notification **row writes** where the app already does.
+- **Test login under Next.js:** Next forces `NODE_ENV` to `development`/`production`, so `/api/test/login` also accepts `HOOPS_ENABLE_TEST_LOGIN=1` when **not** production. Production always returns 404 (unit-tested).

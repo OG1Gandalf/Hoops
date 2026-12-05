@@ -21,13 +21,23 @@ function RealtimeMount() {
 }
 
 /** Everything interactive that wraps the app: data cache, identity, realtime, drawer, palette. */
-export function AppClient({ workspace, team, children }: { workspace: Workspace; team: TeamMember[]; children: ReactNode }) {
+export function AppClient({
+  workspace,
+  team,
+  meId,
+  children,
+}: {
+  workspace: Workspace;
+  team: TeamMember[];
+  meId: string | null;
+  children: ReactNode;
+}) {
   const soundsOn = readPrefs(workspace.settings).soundsEnabled;
   useEffect(() => setSoundsEnabled(soundsOn), [soundsOn]);
 
   return (
     <QueryProvider>
-      <IdentityProvider workspace={workspace} team={team}>
+      <IdentityProvider workspace={workspace} team={team} meId={meId}>
         <NewTaskProvider>
           <TimerProvider>
             <RealtimeMount />

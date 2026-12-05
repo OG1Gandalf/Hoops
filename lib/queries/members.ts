@@ -5,14 +5,15 @@ export type Member = {
   id: string;
   fullName: string;
   avatarUrl: string | null;
-  email: string | null;
   roleTitle: string | null;
   emojiStatus: string | null;
+  bio: string | null;
   xp: number;
   currentStreak: number;
   longestStreak: number;
   isActive: boolean;
   joinedAt: string;
+  createdAt: string;
 };
 
 /** Everyone who has ever been in the workspace, active or not. */
@@ -25,7 +26,7 @@ export async function fetchMembers(supabase: Supabase, workspaceId: string): Pro
   const profiles = unwrap(
     await supabase
       .from("profiles")
-      .select("id, full_name, avatar_url, email, role_title, emoji_status, xp, current_streak, longest_streak")
+      .select("id, full_name, avatar_url, role_title, emoji_status, bio, xp, current_streak, longest_streak, created_at")
       .in("id", memberships.map((m) => m.user_id)),
     "profiles",
   );
@@ -35,14 +36,15 @@ export async function fetchMembers(supabase: Supabase, workspaceId: string): Pro
       id: p.id,
       fullName: p.full_name,
       avatarUrl: p.avatar_url,
-      email: p.email,
       roleTitle: p.role_title,
       emojiStatus: p.emoji_status,
+      bio: p.bio,
       xp: p.xp,
       currentStreak: p.current_streak,
       longestStreak: p.longest_streak,
       isActive: byId.get(p.id)?.is_active ?? false,
       joinedAt: byId.get(p.id)?.joined_at ?? "",
+      createdAt: p.created_at,
     }))
     .sort((a, b) => a.fullName.localeCompare(b.fullName));
 }

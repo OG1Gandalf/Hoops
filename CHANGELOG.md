@@ -1,5 +1,37 @@
 # Changelog
 
+## Auth Checkpoint 4: Security + go-live
+
+### Added
+- Migration `20261205170000_auth_security.sql`: revoke teammate SELECT on email/phone/notification_prefs; `get_my_private_profile()`; `anonymise_profile()`.
+- Not-invited email via HttpOnly cookie (no PII in URL).
+- Test-only `POST /api/test/login` (404 unless `NODE_ENV=test`) + unit proof.
+- Extra unit tests (access edge cases, profile sanitise).
+- `SECURITY.md`, `GO_LIVE.md` (manual Google script + go-live checklist), `TESTING.md`.
+- `npm run check:bundle` scans client output for service-role leakage.
+
+### Deferred
+- Full Playwright suite (needs local Supabase/Docker). Manual script covers real Google.
+
+## Auth Checkpoint 3: Onboarding + Profile + legal drafts
+
+### Added
+- 3-step onboarding (`Is this you?` → role/status/WhatsApp → house rules + terms) with progress dots, resume via `onboarding_step`, confetti on finish.
+- `/profile`: avatar upload (square crop 256) / revert to Google, edit form (RHF+zod), stats + badges, notification prefs matrix, sign out / all devices, download JSON, delete account (typed DELETE → soft-delete + admin auth delete).
+- Teammate profile shows bio + member since (no private fields).
+- Expanded draft `/privacy` and `/terms`; DECISIONS note for DPDP review.
+
+### Not yet (Checkpoint 4)
+- Security checklist verification, RLS/unit coverage for profile/delete, Playwright + manual Google go-live script.
+
+## Auth Checkpoint 2: Google sign-in + session gate
+
+### Added
+- Migration `20261205160000_auth_google.sql`: profile auth columns, `handle_new_user` / sign-in refresh, `admit_user_to_workspace`, drop `open_mode_*` policies, `public_profiles` view, avatars bucket.
+- `@supabase/ssr` cookie clients, middleware session refresh + route protection, `/login` `/not-invited` `/onboarding` `/auth/callback`, privacy/terms drafts.
+- Access rules (`checkAccess`), invite/open/admin admit, identity from session (no localStorage picker).
+- Vitest for `safeNextPath` + `checkAccess`. Security headers (CSP, frame deny) in `next.config.ts`.
+
 ## Phase 6: deferred
 
 Skipped (owner request). Would have been in-app notification center, Resend, WhatsApp, crons and PWA. Paid/business APIs were the blocker. `notifications` rows keep being written for mentions, nudges and badges.

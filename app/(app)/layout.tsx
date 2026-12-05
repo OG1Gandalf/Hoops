@@ -3,6 +3,7 @@ import { AppClient } from "@/components/providers/app-client";
 import { SetupScreen } from "@/components/fun/setup-screen";
 import { AppShell } from "@/components/shell/app-shell";
 import { ShellSkeleton } from "@/components/shell/shell-skeleton";
+import { getSessionProfile } from "@/lib/auth/session";
 import { SetupError } from "@/lib/queries/errors";
 import { getWorkspaceAndTeam } from "@/lib/queries/team";
 
@@ -23,8 +24,10 @@ async function ShellLoader({ children }: { children: ReactNode }) {
     throw error;
   }
 
+  const session = await getSessionProfile();
+
   return (
-    <AppClient workspace={loaded.workspace} team={loaded.team}>
+    <AppClient workspace={loaded.workspace} team={loaded.team} meId={session?.id ?? null}>
       <AppShell workspaceName={loaded.workspace.name}>{children}</AppShell>
     </AppClient>
   );

@@ -619,10 +619,13 @@ export type Database = {
           auth_user_id: string | null
           full_name: string
           avatar_url: string | null
+          google_avatar_url: string | null
           email: string | null
           role_title: string | null
           emoji_status: string | null
           whatsapp_number: string | null
+          phone_whatsapp: string | null
+          bio: string | null
           timezone: string
           work_start: string
           work_end: string
@@ -630,6 +633,11 @@ export type Database = {
           xp: number
           current_streak: number
           longest_streak: number
+          onboarding_completed_at: string | null
+          onboarding_step: number
+          last_seen_at: string | null
+          terms_accepted_at: string | null
+          deleted_at: string | null
           created_at: string
           updated_at: string
         }
@@ -638,10 +646,13 @@ export type Database = {
           auth_user_id?: string | null
           full_name: string
           avatar_url?: string | null
+          google_avatar_url?: string | null
           email?: string | null
           role_title?: string | null
           emoji_status?: string | null
           whatsapp_number?: string | null
+          phone_whatsapp?: string | null
+          bio?: string | null
           timezone?: string
           work_start?: string
           work_end?: string
@@ -649,6 +660,11 @@ export type Database = {
           xp?: number
           current_streak?: number
           longest_streak?: number
+          onboarding_completed_at?: string | null
+          onboarding_step?: number
+          last_seen_at?: string | null
+          terms_accepted_at?: string | null
+          deleted_at?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -657,10 +673,13 @@ export type Database = {
           auth_user_id?: string | null
           full_name?: string
           avatar_url?: string | null
+          google_avatar_url?: string | null
           email?: string | null
           role_title?: string | null
           emoji_status?: string | null
           whatsapp_number?: string | null
+          phone_whatsapp?: string | null
+          bio?: string | null
           timezone?: string
           work_start?: string
           work_end?: string
@@ -668,6 +687,11 @@ export type Database = {
           xp?: number
           current_streak?: number
           longest_streak?: number
+          onboarding_completed_at?: string | null
+          onboarding_step?: number
+          last_seen_at?: string | null
+          terms_accepted_at?: string | null
+          deleted_at?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -1461,12 +1485,45 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_profiles: {
+        Row: {
+          id: string | null
+          full_name: string | null
+          avatar_url: string | null
+          role_title: string | null
+          emoji_status: string | null
+          bio: string | null
+          timezone: string | null
+          xp: number | null
+          current_streak: number | null
+          longest_streak: number | null
+          created_at: string | null
+          onboarding_completed_at: string | null
+          deleted_at: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      admit_user_to_workspace: {
+        Args: { p_auth_user: string; p_mode: string; p_is_admin: boolean }
+        Returns: Json
+      }
+      anonymise_profile: {
+        Args: { p_profile: string }
+        Returns: undefined | null
+      }
       award_cycle_goal: {
         Args: { p_cycle: string }
         Returns: number
+      }
+      current_profile_id: {
+        Args: Record<string, never>
+        Returns: string
+      }
+      get_my_private_profile: {
+        Args: Record<string, never>
+        Returns: Json
       }
     }
     Enums: {

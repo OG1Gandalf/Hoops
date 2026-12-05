@@ -81,6 +81,10 @@ export function MemberProfile({ userId }: { userId: string }) {
           </div>
           <p className="text-sm text-muted-foreground">{member.roleTitle ?? "No role yet"}</p>
           {member.emojiStatus ? <p className="mt-1 text-sm">{member.emojiStatus}</p> : null}
+          {member.bio ? <p className="mt-2 text-sm text-muted-foreground">{member.bio}</p> : null}
+          <p className="mt-2 text-xs text-muted-foreground">
+            Member since {format(parseISO(member.createdAt || member.joinedAt), "d MMM yyyy")}
+          </p>
           <div className="mt-3 flex flex-wrap gap-3 text-sm">
             <span className="inline-flex items-center gap-1 font-bold">
               <Flame className="size-3.5 text-amber-500" aria-hidden /> {member.currentStreak}-day streak

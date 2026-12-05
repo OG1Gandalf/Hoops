@@ -2,7 +2,7 @@
 
 Internal project-management app for a small digital marketing agency: Kanban boards, weekly cycles, daily standups, time tracking and reports, built around reels, posts, shoots and client approvals.
 
-> **Status: Phase 5 (Calendar, Reports, Activity, Team, Settings, gamification), open MVP.** There is **no login** yet: anyone who can reach the app can use it. A "Who are you?" menu in the top bar chooses whose day you see. Login (Google + magic link, invite-only) comes after the MVP has proven itself. See [DECISIONS.md](DECISIONS.md).
+> **Status: Auth Checkpoint 4 complete.** Google sign-in, onboarding, profile, security checklist, and go-live script are in. See [SECURITY.md](SECURITY.md), [GO_LIVE.md](GO_LIVE.md), [TESTING.md](TESTING.md). Phase 6 (email/WhatsApp delivery) remains deferred.
 
 ## What works today
 
@@ -30,13 +30,13 @@ Next.js (App Router, Cache Components) · TypeScript strict · Tailwind CSS v4 �
 
 ## Setup
 
-You need Node 20+ and a free [Supabase](https://supabase.com) project. No Google credentials are needed for now.
+You need Node 20+, a free [Supabase](https://supabase.com) project, and a Google OAuth client (see [AUTH.md](AUTH.md) Checkpoint 1).
 
 ### 1. Create the Supabase project
 
 1. supabase.com → **New project**. Save the database password.
-2. **Project Settings → API**: copy the **Project URL** and the **anon public** key.
-   (The `service_role` key is *not* used; never put it in this app.)
+2. **Project Settings → API**: copy the **Project URL**, **anon public** key, and **service_role** key (server-only — never ship it to the browser).
+3. Enable **Google** under Authentication → Providers (client id/secret from Google Cloud). Add redirect URLs for your site + `/auth/callback`.
 
 ### 2. Create the database
 
@@ -47,14 +47,16 @@ Pick one:
 1. `supabase/migrations/20261205120000_core_schema.sql`
 2. `supabase/migrations/20261205120100_triggers.sql`
 3. `supabase/migrations/20261205120200_rls.sql`
-4. `supabase/migrations/20261205120300_open_mode.sql`
+4. `supabase/migrations/20261205120300_open_mode.sql` (temporary; dropped by auth migration)
 5. `supabase/migrations/20261205130000_phase2_activity_and_xp.sql` (**Phase 2**)
 6. `supabase/migrations/20261205150000_phase5_xp_and_badges.sql` (**Phase 5** — XP rules + badge triggers)
 7. `supabase/seed.sql` (demo data; run once)
+8. `supabase/migrations/20261205160000_auth_google.sql` (**Auth** — Google profiles, admit RPC, drop open-mode)
+9. `supabase/migrations/20261205170000_auth_security.sql` (**Auth** — hide sensitive profile columns, anonymise RPC)
 
 Phase 3 and Phase 4 do **not** add migrations. Cycle reports are stored in `workspaces.settings`. Daily plans, standups, timers and time logs were already in the core schema. Do not re-run `SETUP_ONCE.sql` on a project that already has the schema.
 
-If your project already ran the earlier files, only paste **#6** into the SQL Editor now.
+If your project already ran through Phase 5 + seed, paste **#8** then **#9** into the SQL Editor now.
 
 **B. Supabase CLI.**
 
@@ -70,12 +72,15 @@ supabase db push           # applies the migrations
 ### 3. Configure and run
 
 ```bash
-cp .env.example .env.local   # then paste the URL and anon key
+cp .env.example .env.local   # URL, anon, service_role, SITE_URL, AUTH_MODE, ADMIN_EMAILS
 npm install
-npm run dev                  # http://localhost:3000
+npm run dev                  # http://localhost:3000 → /login
+npm test                     # auth unit tests
 ```
 
 If the keys or tables are missing, the app shows a friendly setup screen that says what to do.
+
+First sign-in: put your Google email in `ADMIN_EMAILS` (empty workspace) or add a `workspace_invites` row / set `AUTH_MODE=open`. Seed people use `@example.com` emails and will not match a real Google account unless you invite the real address.
 
 ### 4. Optional: regenerate database types
 
@@ -117,7 +122,7 @@ npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 ## How to test Phase 2
 
 1. **Board**: open `/board`. Drag a card to another column and reload: it stays. Press `Space` on a focused card to drag with the keyboard.
-2. **Realtime (acceptance test)**: open the app in **two browsers** (or one normal + one private window), choose different people in *Who are you?*, and open the same board. Move a card in one; it moves in the other within a second. Both show presence avatars.
+2. **Realtime (acceptance test)**: open the app in **two browsers** signed in as different invited accounts, and open the same board. Move a card in one; it moves in the other within a second. Both show presence avatars.
    - Needs Realtime enabled for the tables (the core migration adds them to the `supabase_realtime` publication).
 3. **Activity**: open any task → **Activity** tab. Every change you made (status, assignee, due date, comments, attachments) is listed in plain English.
 4. **Done**: drag a card into *Published / Done* (or click **Mark done**): confetti and "+10 XP". Doing it again on the same task gives no extra XP.
@@ -130,8 +135,8 @@ npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 
 ## How to test Phase 1
 
-1. Open `/`. You land on **My Day** with seeded data.
-2. Top-right avatar → **Who are you?** → switch between Priya, Rahul and Varun. Rahul has an overdue task (red) and tasks due tomorrow (orange).
+1. Sign in at `/login`, finish the onboarding stub, land on **My Day**.
+2. Top-right avatar shows your Google-linked profile (Sign out / Sign out of all devices).
 3. Toggle dark mode (sun/moon icon).
 4. Click through the top tabs — every screen from My Day through Settings is live (notifications inbox is still Phase 6).
 5. Resize to phone width: a bottom tab bar appears with a **More** menu.
@@ -148,11 +153,13 @@ npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 | `npm run build` / `npm start` | Production build / serve |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript (strict) |
+| `npm test` | Vitest unit tests (auth helpers) |
+| `npm run check:bundle` | After build: ensure service-role key isn’t in client JS |
 
 ## Database notes
 
 - All schema changes live in `supabase/migrations/`; never edit the schema by hand.
-- **Open mode** (`..._open_mode.sql`) is a *temporary* set of policies that lets the anon key read and write the app tables. It is fine for a private MVP, **not** for a public launch. When login is added, a new migration drops every policy named `open_mode_*` and the membership RLS in `..._rls.sql` takes over. Everything is already written for that switch.
+- **Open mode** (`..._open_mode.sql`) was temporary for the MVP; `20261205160000_auth_google.sql` drops every `open_mode_*` policy so membership RLS applies.
 - The activity log is written only by database triggers and can't be edited or deleted.
 - Tasks get keys like `VEGA-12` from an atomic per-project counter.
 
