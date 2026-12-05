@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 6: deferred
+
+Skipped (owner request). Would have been in-app notification center, Resend, WhatsApp, crons and PWA. Paid/business APIs were the blocker. `notifications` rows keep being written for mentions, nudges and badges.
+
 ## Phase 5: Calendar, Reports, Activity, Team, Settings, gamification
 
 ### Added

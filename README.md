@@ -21,7 +21,7 @@ Internal project-management app for a small digital marketing agency: Kanban boa
 - **Activity**: workspace feed, filters, search, day groups, CSV, load more.
 - **Team**: member cards, weekly leaderboard, invites, deactivate/reactivate, profile (`/team/[id]`).
 - **Settings**: workspace prefs, workflow columns, labels, task types, trash (30 days), JSON+CSV export.
-- Notifications inbox, email/WhatsApp and the 10:00 IST standup reminder are Phase 6.
+- Notifications inbox, email/WhatsApp, PWA and the 10:00 IST standup reminder are **Phase 6 (deferred)** — skipped for now to avoid paid APIs; see [DECISIONS.md](DECISIONS.md).
 - Full database schema, triggers, RLS and a small demo dataset (see below).
 
 ## Tech
