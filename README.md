@@ -90,8 +90,8 @@ npx supabase gen types typescript --linked > lib/supabase/database.types.ts
 1. Open `/`. You land on **My Day** with seeded data.
 2. Top-right avatar → **Who are you?** → switch between Priya, Rahul and Varun. Rahul has an overdue task (red) and tasks due tomorrow (orange).
 3. Toggle dark mode (sun/moon icon).
-4. Click through the sidebar. Placeholders show which phase delivers each screen.
-5. Resize to phone width: the sidebar becomes a bottom tab bar with a **More** menu.
+4. Click through the top tabs. Placeholders show which phase delivers each screen.
+5. Resize to phone width: a bottom tab bar appears with a **More** menu.
 6. Database checks (SQL Editor):
    - `select * from activity_log order by created_at desc;` shows one row per seeded change.
    - Update a task's `status_id` and look at the new `moved` / `completed` row.

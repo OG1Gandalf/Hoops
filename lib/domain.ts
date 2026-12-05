@@ -1,25 +1,46 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  Briefcase,
+  CalendarDays,
+  Camera,
+  CircleDot,
+  Clapperboard,
+  Globe,
+  ImageIcon,
+  Layers,
+  Megaphone,
+  Palette,
+  Paperclip,
+  PenLine,
+  Play,
+  Scissors,
+  Search,
+  ThumbsUp,
+  Timer,
+  Video,
+} from "lucide-react";
 import type { Platform, StatusCategory, TaskPriority, TaskType } from "@/lib/types";
 
-export const TASK_TYPES: Record<TaskType, { label: string; emoji: string }> = {
-  reel: { label: "Reel", emoji: "🎞️" },
-  post: { label: "Post", emoji: "🖼️" },
-  carousel: { label: "Carousel", emoji: "🗂️" },
-  story: { label: "Story", emoji: "⏱️" },
-  ad_campaign: { label: "Ad Campaign", emoji: "📣" },
-  shoot: { label: "Shoot", emoji: "🎥" },
-  edit: { label: "Edit", emoji: "✂️" },
-  design: { label: "Design", emoji: "🎨" },
-  copywriting: { label: "Copywriting", emoji: "✍️" },
-  meeting: { label: "Meeting", emoji: "🗓️" },
-  admin: { label: "Admin", emoji: "📎" },
-  other: { label: "Other", emoji: "✨" },
+export const TASK_TYPES: Record<TaskType, { label: string; icon: LucideIcon }> = {
+  reel: { label: "Reel", icon: Clapperboard },
+  post: { label: "Post", icon: ImageIcon },
+  carousel: { label: "Carousel", icon: Layers },
+  story: { label: "Story", icon: Timer },
+  ad_campaign: { label: "Ad Campaign", icon: Megaphone },
+  shoot: { label: "Shoot", icon: Video },
+  edit: { label: "Edit", icon: Scissors },
+  design: { label: "Design", icon: Palette },
+  copywriting: { label: "Copywriting", icon: PenLine },
+  meeting: { label: "Meeting", icon: CalendarDays },
+  admin: { label: "Admin", icon: Paperclip },
+  other: { label: "Other", icon: CircleDot },
 };
 
-export const PRIORITIES: Record<TaskPriority, { label: string; emoji: string }> = {
-  urgent: { label: "Urgent", emoji: "🔴" },
-  high: { label: "High", emoji: "🟠" },
-  medium: { label: "Medium", emoji: "🟡" },
-  low: { label: "Low", emoji: "🟢" },
+export const PRIORITIES: Record<TaskPriority, { label: string; dot: string }> = {
+  urgent: { label: "Urgent", dot: "bg-hot" },
+  high: { label: "High", dot: "bg-primary" },
+  medium: { label: "Medium", dot: "bg-amber-400" },
+  low: { label: "Low", dot: "bg-muted-foreground/40" },
 };
 
 /** Soft chip colours per workflow category (todo = sky, in progress = amber, review = pink, done = green). */
@@ -30,12 +51,12 @@ export const CATEGORY_CHIP: Record<StatusCategory, string> = {
   done: "bg-done/15 text-foreground ring-1 ring-done/40",
 };
 
-export const PLATFORMS: Record<Platform, { label: string; emoji: string }> = {
-  instagram: { label: "Instagram", emoji: "📸" },
-  facebook: { label: "Facebook", emoji: "👍" },
-  youtube: { label: "YouTube", emoji: "▶️" },
-  linkedin: { label: "LinkedIn", emoji: "💼" },
-  google_ads: { label: "Google Ads", emoji: "🔍" },
-  meta_ads: { label: "Meta Ads", emoji: "📣" },
-  other: { label: "Other", emoji: "🌐" },
+export const PLATFORMS: Record<Platform, { label: string; icon: LucideIcon }> = {
+  instagram: { label: "Instagram", icon: Camera },
+  facebook: { label: "Facebook", icon: ThumbsUp },
+  youtube: { label: "YouTube", icon: Play },
+  linkedin: { label: "LinkedIn", icon: Briefcase },
+  google_ads: { label: "Google Ads", icon: Search },
+  meta_ads: { label: "Meta Ads", icon: Megaphone },
+  other: { label: "Other", icon: Globe },
 };

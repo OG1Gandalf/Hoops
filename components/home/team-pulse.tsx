@@ -9,7 +9,7 @@ export function TeamPulse({ team, standupUserIds }: { team: TeamMember[]; standu
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-extrabold">Team pulse 💓</CardTitle>
+        <CardTitle className="font-extrabold">Team pulse</CardTitle>
       </CardHeader>
       <CardContent>
         <ul className="space-y-3">

@@ -116,13 +116,13 @@ function NewTaskForm({ preset, onDone }: { preset: NewTaskPreset; onDone: () => 
     });
     if (!created) return;
     onDone();
-    toast.success(`Created ${created.key} 🎉`, { action: { label: "Open", onClick: () => openTask(created.key) } });
+    toast.success(`Created ${created.key}`, { action: { label: "Open", onClick: () => openTask(created.key) } });
   });
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4" noValidate>
       <DialogHeader>
-        <DialogTitle>New task ✨</DialogTitle>
+        <DialogTitle>New task</DialogTitle>
         <DialogDescription>Add it now, polish the details later.</DialogDescription>
       </DialogHeader>
 
@@ -153,7 +153,7 @@ function NewTaskForm({ preset, onDone }: { preset: NewTaskPreset; onDone: () => 
                   setValue("statusId", firstStatus(next ?? ""));
                 }}
                 placeholder="Pick a project"
-                options={projects.map((p) => ({ value: p.id, label: `${p.emoji} ${p.name}` }))}
+                options={projects.map((p) => ({ value: p.id, label: p.name }))}
               />
             )}
           />
@@ -169,7 +169,7 @@ function NewTaskForm({ preset, onDone }: { preset: NewTaskPreset; onDone: () => 
                 aria-label="Status"
                 value={field.value || null}
                 onValueChange={(next) => field.onChange(next ?? "")}
-                options={statuses.map((s) => ({ value: s.id, label: `${s.emoji ?? ""} ${s.name}` }))}
+                options={statuses.map((s) => ({ value: s.id, label: s.name }))}
               />
             )}
           />
@@ -184,7 +184,7 @@ function NewTaskForm({ preset, onDone }: { preset: NewTaskPreset; onDone: () => 
                 aria-label="Type"
                 value={field.value}
                 onValueChange={(next) => field.onChange(next ?? "other")}
-                options={TASK_TYPE_KEYS.map((t) => ({ value: t, label: `${TASK_TYPES[t].emoji} ${TASK_TYPES[t].label}` }))}
+                options={TASK_TYPE_KEYS.map((t) => ({ value: t, label: TASK_TYPES[t].label }))}
               />
             )}
           />
@@ -199,7 +199,7 @@ function NewTaskForm({ preset, onDone }: { preset: NewTaskPreset; onDone: () => 
                 aria-label="Priority"
                 value={field.value}
                 onValueChange={(next) => field.onChange(next ?? "medium")}
-                options={PRIORITY_KEYS.map((p) => ({ value: p, label: `${PRIORITIES[p].emoji} ${PRIORITIES[p].label}` }))}
+                options={PRIORITY_KEYS.map((p) => ({ value: p, label: PRIORITIES[p].label }))}
               />
             )}
           />

@@ -117,13 +117,13 @@ $$;
 -- Badge definitions (Section 8)
 -- ---------------------------------------------------------------------------
 insert into public.badges (code, name, emoji, description) values
-  ('first_blood',      'First Blood',       '🩸', 'Completed your first task'),
-  ('reel_machine',     'Reel Machine',      '🎞️', 'Shipped 10 reels'),
-  ('early_bird',       'Early Bird',        '🐦', 'Posted standup before 10 AM, 5 days in a row'),
-  ('streak_7',         'Streak 7',          '🔥', '7-day standup streak'),
-  ('streak_30',        'Streak 30',         '🌋', '30-day standup streak'),
-  ('streak_100',       'Streak 100',        '💎', '100-day standup streak'),
-  ('zero_overdue',     'Zero Overdue Week', '🧘', 'A full week with nothing overdue'),
-  ('approval_ace',     'Approval Ace',      '🤝', '5 client approvals in one cycle'),
-  ('night_owl',        'Night Owl',         '🦉', 'Finished a task after midnight'),
-  ('team_player',      'Team Player',       '💬', 'Wrote 20 comments');
+  ('first_blood',      'First Blood',       '', 'Completed your first task'),
+  ('reel_machine',     'Reel Machine',      '', 'Shipped 10 reels'),
+  ('early_bird',       'Early Bird',        '', 'Posted standup before 10 AM, 5 days in a row'),
+  ('streak_7',         'Streak 7',          '', '7-day standup streak'),
+  ('streak_30',        'Streak 30',         '', '30-day standup streak'),
+  ('streak_100',       'Streak 100',        '', '100-day standup streak'),
+  ('zero_overdue',     'Zero Overdue Week', '', 'A full week with nothing overdue'),
+  ('approval_ace',     'Approval Ace',      '', '5 client approvals in one cycle'),
+  ('night_owl',        'Night Owl',         '', 'Finished a task after midnight'),
+  ('team_player',      'Team Player',       '', 'Wrote 20 comments');

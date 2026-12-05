@@ -1,5 +1,12 @@
 # Changelog
 
+## Removed emoji
+
+### Changed
+- Every emoji in the UI, toasts, seed data and copy is gone. Task types and platforms use Lucide icons; comment reactions use icon buttons (`like`, `love`, and so on); empty states use icons too.
+- Project emoji picker removed. The `emoji` columns stay in the database but are stored empty.
+- Standup mood values are now `great` / `good` / `ok` / `tired` / `sick`.
+
 ## UI refresh: "ticket dashboard" look
 
 ### Changed

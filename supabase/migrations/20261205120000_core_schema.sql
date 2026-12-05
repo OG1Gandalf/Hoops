@@ -101,7 +101,7 @@ create table public.projects (
   key text not null check (key ~ '^[A-Z][A-Z0-9]{1,9}$'),
   description text,
   color text not null default '#7C3AED',
-  emoji text not null default '📁',
+  emoji text not null default '',
   status text not null default 'active' check (status in ('active', 'on_hold', 'completed')),
   start_date date,
   end_date date,
@@ -302,7 +302,7 @@ create table public.standups (
   yesterday text,
   today text,
   blockers text,
-  mood text check (mood in ('🔥', '😊', '😐', '😩', '🤒')),
+  mood text check (mood is null or mood in ('great', 'good', 'ok', 'tired', 'sick')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (user_id, date)

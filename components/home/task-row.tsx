@@ -1,4 +1,5 @@
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
+import { PriorityDot, TypeIcon } from "@/components/glyphs";
 import { CATEGORY_CHIP, PRIORITIES, TASK_TYPES } from "@/lib/domain";
 import type { MyDayTask } from "@/lib/queries/my-day";
 import { cn } from "@/lib/utils";
@@ -20,22 +21,21 @@ export function TaskRow({ task, today }: { task: MyDayTask; today: string }) {
   return (
     <li className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md">
       <span aria-hidden className="h-9 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: task.color }} />
-      <span aria-hidden title={type.label} className="text-xl">
-        {type.emoji}
+      <span aria-hidden title={type.label}>
+        <TypeIcon type={task.type} className="size-4 text-muted-foreground" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">{task.title}</p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
           <span className="font-semibold tabular-nums">{task.key}</span>
           <span title={`${priority.label} priority`}>
-            <span aria-hidden>{priority.emoji}</span>
+            <PriorityDot priority={task.priority} />
             <span className="sr-only">{priority.label} priority</span>
           </span>
           {due ? <span className={due.tone}>{due.text}</span> : null}
         </p>
       </div>
       <span className={cn("hidden shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold sm:inline-block", CATEGORY_CHIP[task.statusCategory])}>
-        {task.statusEmoji ? <span aria-hidden>{task.statusEmoji} </span> : null}
         {task.statusName}
       </span>
     </li>

@@ -16,7 +16,6 @@ export type ProjectInput = {
   name: string;
   key: string;
   clientId: string | null;
-  emoji: string;
   color: string;
   description: string;
   startDate: string;
@@ -42,7 +41,7 @@ function projectColumns(input: ProjectInput) {
     name: input.name.trim(),
     key: input.key.trim().toUpperCase(),
     client_id: input.clientId,
-    emoji: input.emoji,
+    emoji: "",
     color: input.color,
     description: blankToNull(input.description),
     start_date: blankToNull(input.startDate),

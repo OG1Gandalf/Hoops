@@ -11,7 +11,7 @@ export function ThisWeek({ data, myMinutes }: { data: MyDayData; myMinutes: numb
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-extrabold">This week 🚀</CardTitle>
+        <CardTitle className="font-extrabold">This week</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {cycle ? (
@@ -23,7 +23,7 @@ export function ThisWeek({ data, myMinutes }: { data: MyDayData; myMinutes: numb
             />
             <div className="min-w-0 leading-snug">
               <p className="text-sm font-bold">{cycle.name}</p>
-              {cycle.goal ? <p className="mt-1 text-xs text-muted-foreground">🎯 {cycle.goal}</p> : null}
+              {cycle.goal ? <p className="mt-1 text-xs text-muted-foreground">{cycle.goal}</p> : null}
               <p className="mt-1 text-xs font-semibold text-primary">
                 {daysLeft === 0 ? "Last day!" : `${daysLeft} day${daysLeft === 1 ? "" : "s"} left`}
               </p>
@@ -33,7 +33,7 @@ export function ThisWeek({ data, myMinutes }: { data: MyDayData; myMinutes: numb
           <p className="text-sm text-muted-foreground">No active cycle. Plan one to see progress here.</p>
         )}
         <div className="flex items-center justify-between rounded-xl bg-muted px-3 py-2.5">
-          <span className="text-sm font-semibold">⏱️ Hours I&apos;ve logged</span>
+          <span className="text-sm font-semibold">Hours I&apos;ve logged</span>
           <span className="text-sm font-extrabold tabular-nums">{formatDuration(myMinutes)}</span>
         </div>
       </CardContent>

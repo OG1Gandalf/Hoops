@@ -12,9 +12,9 @@ insert into public.workspaces (id, name) values
   ('00000000-0000-4000-8000-000000000001', 'VDS DigiTech');
 
 insert into public.profiles (id, full_name, email, role_title, emoji_status, xp, current_streak, longest_streak) values
-  ('00000000-0000-4000-8000-0000000000a1', 'Varun Mehta', 'varun@example.com', 'Project Manager', '📋 Planning',  120, 4, 9),
-  ('00000000-0000-4000-8000-0000000000a2', 'Priya Nair',  'priya@example.com', 'Designer',        '🎨 In the zone', 90, 3, 6),
-  ('00000000-0000-4000-8000-0000000000a3', 'Rahul Verma', 'rahul@example.com', 'Video Editor',    '🎬 On shoot',    60, 0, 2);
+  ('00000000-0000-4000-8000-0000000000a1', 'Varun Mehta', 'varun@example.com', 'Project Manager', 'Planning',     120, 4, 9),
+  ('00000000-0000-4000-8000-0000000000a2', 'Priya Nair',  'priya@example.com', 'Designer',        'In the zone',   90, 3, 6),
+  ('00000000-0000-4000-8000-0000000000a3', 'Rahul Verma', 'rahul@example.com', 'Video Editor',    'On shoot',      60, 0, 2);
 
 insert into public.workspace_members (workspace_id, user_id) values
   ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000a1'),
@@ -23,23 +23,23 @@ insert into public.workspace_members (workspace_id, user_id) values
 
 -- Default content workflow (workspace-level)
 insert into public.workflow_statuses (id, workspace_id, name, emoji, color, position, category) values
-  ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-000000000001', 'Ideas',             '💡', '#38BDF8', 1, 'todo'),
-  ('00000000-0000-4000-8000-0000000000b2', '00000000-0000-4000-8000-000000000001', 'To Do',             '📋', '#38BDF8', 2, 'todo'),
-  ('00000000-0000-4000-8000-0000000000b3', '00000000-0000-4000-8000-000000000001', 'Scripting / Copy',  '✍️', '#F59E0B', 3, 'in_progress'),
-  ('00000000-0000-4000-8000-0000000000b4', '00000000-0000-4000-8000-000000000001', 'Shoot',             '🎬', '#F59E0B', 4, 'in_progress'),
-  ('00000000-0000-4000-8000-0000000000b5', '00000000-0000-4000-8000-000000000001', 'Editing / Design',  '🎨', '#F59E0B', 5, 'in_progress'),
-  ('00000000-0000-4000-8000-0000000000b6', '00000000-0000-4000-8000-000000000001', 'Internal Review',   '👀', '#EC4899', 6, 'review'),
-  ('00000000-0000-4000-8000-0000000000b7', '00000000-0000-4000-8000-000000000001', 'Client Approval',   '🤝', '#EC4899', 7, 'review'),
-  ('00000000-0000-4000-8000-0000000000b8', '00000000-0000-4000-8000-000000000001', 'Scheduled',         '📅', '#22C55E', 8, 'done'),
-  ('00000000-0000-4000-8000-0000000000b9', '00000000-0000-4000-8000-000000000001', 'Published / Done',  '✅', '#22C55E', 9, 'done');
+  ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-000000000001', 'Ideas',             null, '#38BDF8', 1, 'todo'),
+  ('00000000-0000-4000-8000-0000000000b2', '00000000-0000-4000-8000-000000000001', 'To Do',             null, '#38BDF8', 2, 'todo'),
+  ('00000000-0000-4000-8000-0000000000b3', '00000000-0000-4000-8000-000000000001', 'Scripting / Copy',  null, '#F59E0B', 3, 'in_progress'),
+  ('00000000-0000-4000-8000-0000000000b4', '00000000-0000-4000-8000-000000000001', 'Shoot',             null, '#F59E0B', 4, 'in_progress'),
+  ('00000000-0000-4000-8000-0000000000b5', '00000000-0000-4000-8000-000000000001', 'Editing / Design',  null, '#F59E0B', 5, 'in_progress'),
+  ('00000000-0000-4000-8000-0000000000b6', '00000000-0000-4000-8000-000000000001', 'Internal Review',   null, '#EC4899', 6, 'review'),
+  ('00000000-0000-4000-8000-0000000000b7', '00000000-0000-4000-8000-000000000001', 'Client Approval',   null, '#EC4899', 7, 'review'),
+  ('00000000-0000-4000-8000-0000000000b8', '00000000-0000-4000-8000-000000000001', 'Scheduled',         null, '#22C55E', 8, 'done'),
+  ('00000000-0000-4000-8000-0000000000b9', '00000000-0000-4000-8000-000000000001', 'Published / Done',  null, '#22C55E', 9, 'done');
 
 insert into public.clients (id, workspace_id, name, brand_color, contact_name, instagram_handle) values
   ('00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-000000000001', 'Vega Helmets',    '#F43F5E', 'Anil Vega',   '@vegahelmets'),
   ('00000000-0000-4000-8000-0000000000c2', '00000000-0000-4000-8000-000000000001', 'Skyline Builders', '#0EA5E9', 'Meera Rao',   '@skylinebuilders');
 
 insert into public.projects (id, workspace_id, client_id, name, key, color, emoji) values
-  ('00000000-0000-4000-8000-0000000000d1', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000c1', 'Vega Helmets – Reels & Posts', 'VEGA', '#F43F5E', '🪖'),
-  ('00000000-0000-4000-8000-0000000000d2', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000c2', 'Skyline – Launch Content',     'SKY',  '#0EA5E9', '🏗️');
+  ('00000000-0000-4000-8000-0000000000d1', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000c1', 'Vega Helmets – Reels & Posts', 'VEGA', '#F43F5E', ''),
+  ('00000000-0000-4000-8000-0000000000d2', '00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000c2', 'Skyline – Launch Content',     'SKY',  '#0EA5E9', '');
 
 -- One active cycle (this week) and one planned cycle (next week)
 insert into public.cycles (id, workspace_id, name, goal, start_date, end_date, status) values
@@ -109,6 +109,6 @@ insert into public.time_logs (workspace_id, task_id, user_id, date, minutes, not
 
 insert into public.standups (workspace_id, user_id, date, yesterday, today, blockers, mood) values
   ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000a2', current_date,
-   'Finished the Diwali post', 'Winter sale carousel', null, '😊'),
+   'Finished the Diwali post', 'Winter sale carousel', null, 'good'),
   ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-0000000000a3', current_date - 1,
-   'Edited rider POV rough cut', 'Shoot prep', 'Waiting on music approval', '😐');
+   'Edited rider POV rough cut', 'Shoot prep', 'Waiting on music approval', 'ok');

@@ -22,12 +22,12 @@ export function weekRange(today: string, weekStartsOn: number): { start: string;
   return { start: format(start, "yyyy-MM-dd"), end: format(addDays(start, 6), "yyyy-MM-dd") };
 }
 
-export function greetingFor(hour: number): { text: string; emoji: string } {
-  if (hour < 5) return { text: "Burning the midnight oil", emoji: "🦉" };
-  if (hour < 12) return { text: "Good morning", emoji: "☀️" };
-  if (hour < 17) return { text: "Good afternoon", emoji: "🌤️" };
-  if (hour < 21) return { text: "Good evening", emoji: "🌆" };
-  return { text: "Good night", emoji: "🌙" };
+export function greetingFor(hour: number): { text: string } {
+  if (hour < 5) return { text: "Burning the midnight oil" };
+  if (hour < 12) return { text: "Good morning" };
+  if (hour < 17) return { text: "Good afternoon" };
+  if (hour < 21) return { text: "Good evening" };
+  return { text: "Good night" };
 }
 
 export function formatDuration(minutes: number): string {

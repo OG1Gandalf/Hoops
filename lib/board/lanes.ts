@@ -6,7 +6,6 @@ import type { GroupBy } from "./filters";
 export type Lane = {
   key: string;
   label: string;
-  emoji?: string;
   member?: TeamMember;
   color?: string;
   /** What a card takes on when dropped into this lane; null = not allowed. */
@@ -39,18 +38,18 @@ export function buildLanes(tasks: TaskCard[], group: GroupBy, ctx: Context): Lan
       ...ctx.team.map<Lane>((m) => ({
         key: m.id, label: m.full_name, member: m, dropPatch: { assigneeId: m.id }, tasks: [],
       })),
-      { key: NONE, label: "Unassigned", emoji: "🫥", dropPatch: { assigneeId: null }, tasks: [] },
+      { key: NONE, label: "Unassigned", dropPatch: { assigneeId: null }, tasks: [] },
     ];
   } else if (group === "client") {
     lanes = [
       ...ctx.clients.map<Lane>((c) => ({
         key: c.id, label: c.name, color: c.brandColor, dropPatch: null, tasks: [],
       })),
-      { key: NONE, label: "No client", emoji: "🗂️", dropPatch: null, tasks: [] },
+      { key: NONE, label: "No client", dropPatch: null, tasks: [] },
     ];
   } else {
     lanes = PRIORITY_KEYS.map<Lane>((p) => ({
-      key: p, label: PRIORITIES[p].label, emoji: PRIORITIES[p].emoji, dropPatch: { priority: p }, tasks: [],
+      key: p, label: PRIORITIES[p].label, dropPatch: { priority: p }, tasks: [],
     }));
   }
 

@@ -21,6 +21,6 @@ export async function confettiBurst() {
 /** A task moved into a "done" column: confetti, a toast and a floating "+XP". */
 export function celebrateTaskDone(taskKey: string, xp = 10) {
   void confettiBurst();
-  toast.success(`Nice! ${taskKey} shipped 🚀`);
+  toast.success(`Nice! ${taskKey} is done`);
   window.dispatchEvent(new CustomEvent<number>(XP_EVENT, { detail: xp }));
 }

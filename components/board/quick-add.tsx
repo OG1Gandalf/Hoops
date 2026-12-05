@@ -73,7 +73,7 @@ export function QuickAdd({ projectId, statusId }: Props) {
       onBlur={() => {
         if (!title.trim()) setOpen(false);
       }}
-      placeholder="Task title, then Enter ⏎"
+      placeholder="Task title, then Enter"
       aria-label="New task title"
       className="w-full rounded-xl border border-primary/40 bg-card px-3 py-2 text-sm font-medium outline-none ring-3 ring-ring/20 placeholder:text-muted-foreground"
     />

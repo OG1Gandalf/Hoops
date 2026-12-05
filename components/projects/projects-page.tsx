@@ -66,7 +66,7 @@ export function ProjectsPage() {
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Clients &amp; projects 🗂️</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">Clients &amp; projects</h1>
           <p className="text-sm text-muted-foreground">Every project is a board. Every client gets a colour.</p>
         </div>
         <div className="ml-auto flex flex-wrap gap-2">
@@ -93,7 +93,7 @@ export function ProjectsPage() {
       ) : visibleClients.length === 0 && internal.length === 0 ? (
         <Card>
           <CardContent className="grid place-items-center gap-3 py-10 text-center">
-            <span aria-hidden className="text-5xl">🌱</span>
+            <p className="text-sm font-bold text-muted-foreground">Get started</p>
             <p className="font-bold">No clients yet</p>
             <p className="text-sm text-muted-foreground">Add your first client, then a project for them.</p>
             <Button onClick={() => setDialog({ kind: "client", client: null })}>Add a client</Button>
@@ -177,7 +177,7 @@ export function ProjectsPage() {
           if (editing) await updateClient(supabase, editing.id, input, actorId);
           else await createClient(supabase, workspace.id, input, actorId);
           await refresh();
-          toast.success(editing ? "Client saved" : `${input.name} added 🎉`);
+          toast.success(editing ? "Client saved" : `${input.name} added`);
         }}
       />
       <ProjectDialog
@@ -192,7 +192,7 @@ export function ProjectsPage() {
           if (editing) await updateProject(supabase, editing.id, input, actorId);
           else await createProject(supabase, workspace.id, input, actorId);
           await refresh();
-          toast.success(editing ? "Project saved" : `${input.name} is ready 🚀`);
+          toast.success(editing ? "Project saved" : `${input.name} is ready`);
         }}
       />
       <ConfirmDeleteDialog
@@ -227,7 +227,7 @@ function ProjectList({ projects, openCount, onEdit, onToggleArchive, onDelete }:
     <ul className="space-y-1.5">
       {projects.map((p) => (
         <li key={p.id} className={cn("flex items-center gap-2 rounded-xl bg-muted/50 px-2.5 py-1.5", p.status === "completed" && "opacity-60")}>
-          <span aria-hidden className="text-lg">{p.emoji}</span>
+          <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: p.color }} />
           <Link href={`/projects/${p.id}/board`} className="min-w-0 flex-1 rounded outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <span className="block truncate text-sm font-bold">{p.name}</span>
             <span className="text-xs text-muted-foreground">{p.key} · {openCount(p.id)} tasks{p.status === "completed" ? " · archived" : ""}</span>

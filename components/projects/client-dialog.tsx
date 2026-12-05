@@ -66,7 +66,7 @@ function ClientForm({ client, onSubmit, onClose }: { client: Client | null; onSu
   return (
     <form onSubmit={submit} className="grid gap-3" noValidate>
       <DialogHeader>
-        <DialogTitle>{client ? "Edit client" : "New client"} 🤝</DialogTitle>
+        <DialogTitle>{client ? "Edit client" : "New client"}</DialogTitle>
         <DialogDescription>Brand colour shows up as the stripe on this client&apos;s task cards.</DialogDescription>
       </DialogHeader>
       <Field label="Client name" error={errors.name?.message}>

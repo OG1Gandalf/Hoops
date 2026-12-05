@@ -10,6 +10,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub,
   DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { PriorityDot } from "@/components/glyphs";
 import { PRIORITIES } from "@/lib/domain";
 import { sortByBoardRank } from "@/lib/board/ranks";
 import { useOpenTask } from "@/lib/hooks/use-open-task";
@@ -100,7 +101,7 @@ export function TaskCardMenu({ task, open, onOpenChange, className }: Props) {
           <DropdownMenuSubContent>
             {PRIORITY_KEYS.map((p) => (
               <DropdownMenuItem key={p} onClick={() => void updateTask(task, { priority: p })}>
-                <span aria-hidden>{PRIORITIES[p].emoji}</span> {PRIORITIES[p].label}
+                <PriorityDot priority={p} /> {PRIORITIES[p].label}
               </DropdownMenuItem>
             ))}
           </DropdownMenuSubContent>
@@ -120,7 +121,7 @@ export function TaskCardMenu({ task, open, onOpenChange, className }: Props) {
                   void moveTask({ task, toStatusId: s.id, columnTasks: column, toIndex: column.length });
                 }}
               >
-                <span aria-hidden>{s.emoji}</span> {s.name}
+                {s.name}
               </DropdownMenuItem>
             ))}
           </DropdownMenuSubContent>

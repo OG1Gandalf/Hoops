@@ -14,7 +14,7 @@ export function SetupScreen({ kind, detail }: Props) {
         <Card>
           <CardHeader>
             <CardTitle className="text-xl font-extrabold">
-              {kind === "env" ? "Almost there: connect Supabase 🔌" : "Almost there: set up the database 🗄️"}
+              {kind === "env" ? "Almost there: connect Supabase" : "Almost there: set up the database"}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-sm leading-relaxed">

@@ -69,7 +69,7 @@ export function TaskProperties({ task, columns = 1 }: { task: TaskCard; columns?
             const column = sortByBoardRank(tasks.filter((t) => t.statusId === statusId && t.projectId === task.projectId));
             void moveTask({ task, toStatusId: statusId, columnTasks: column, toIndex: column.length });
           }}
-          options={statuses.map((s) => ({ value: s.id, label: `${s.emoji ?? ""} ${s.name}` }))}
+          options={statuses.map((s) => ({ value: s.id, label: s.name }))}
         />
       </Row>
       <Row label="Assignee">
@@ -95,7 +95,7 @@ export function TaskProperties({ task, columns = 1 }: { task: TaskCard; columns?
           aria-label="Type"
           value={task.type}
           onValueChange={(type) => type && void updateTask(task, { type: type as TaskType })}
-          options={TASK_TYPE_KEYS.map((t) => ({ value: t, label: `${TASK_TYPES[t].emoji} ${TASK_TYPES[t].label}` }))}
+          options={TASK_TYPE_KEYS.map((t) => ({ value: t, label: TASK_TYPES[t].label }))}
         />
       </Row>
       <Row label="Priority">
@@ -103,12 +103,11 @@ export function TaskProperties({ task, columns = 1 }: { task: TaskCard; columns?
           aria-label="Priority"
           value={task.priority}
           onValueChange={(priority) => priority && void updateTask(task, { priority: priority as TaskPriority })}
-          options={PRIORITY_KEYS.map((p) => ({ value: p, label: `${PRIORITIES[p].emoji} ${PRIORITIES[p].label}` }))}
+          options={PRIORITY_KEYS.map((p) => ({ value: p, label: PRIORITIES[p].label }))}
         />
       </Row>
       <Row label="Project" wide>
         <p className="flex items-center gap-2 text-sm font-semibold">
-          <span aria-hidden>{project?.emoji}</span>
           {project?.name}
           {client ? (
             <span className="inline-flex items-center gap-1.5 text-muted-foreground">
@@ -122,10 +121,10 @@ export function TaskProperties({ task, columns = 1 }: { task: TaskCard; columns?
           aria-label="Cycle"
           value={task.cycleId}
           onValueChange={(cycleId) => void updateTask(task, { cycleId })}
-          noneLabel="📥 Backlog (no cycle)"
+          noneLabel="Backlog (no cycle)"
           options={meta.cycles
             .filter((c) => c.status !== "completed" || c.id === task.cycleId)
-            .map((c) => ({ value: c.id, label: `${c.status === "active" ? "🚀 " : ""}${c.name}` }))}
+            .map((c) => ({ value: c.id, label: c.name }))}
         />
       </Row>
       <Row label="Due date">
@@ -150,7 +149,7 @@ export function TaskProperties({ task, columns = 1 }: { task: TaskCard; columns?
           value={task.platform}
           onValueChange={(platform) => void updateTask(task, { platform: platform as Platform | null })}
           noneLabel="—"
-          options={PLATFORM_KEYS.map((p) => ({ value: p, label: `${PLATFORMS[p].emoji} ${PLATFORMS[p].label}` }))}
+          options={PLATFORM_KEYS.map((p) => ({ value: p, label: PLATFORMS[p].label }))}
         />
       </Row>
       <Row label="Estimate">
@@ -278,7 +277,7 @@ function LabelPicker({ task }: { task: TaskCard }) {
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64">
         <div className="max-h-48 space-y-0.5 overflow-auto">
-          {meta.labels.length === 0 ? <p className="px-1 text-xs text-muted-foreground">No labels yet. Create the first one below 👇</p> : null}
+          {meta.labels.length === 0 ? <p className="px-1 text-xs text-muted-foreground">No labels yet. Create the first one below.</p> : null}
           {meta.labels.map((l) => (
             <label key={l.id} className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 hover:bg-muted">
               <Checkbox checked={task.labelIds.includes(l.id)} onCheckedChange={(c) => void toggle(l.id, c === true)} />

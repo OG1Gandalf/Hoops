@@ -5,6 +5,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { motion, useReducedMotion } from "framer-motion";
 import { CheckSquare, MessageSquare, Paperclip } from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
+import { PlatformIcon, TypeIcon } from "@/components/glyphs";
 import { PersonAvatar } from "@/components/identity/person-avatar";
 import { DUE_TONE_CLASS, dueInfo } from "@/lib/due";
 import { PLATFORMS, PRIORITIES, TASK_TYPES } from "@/lib/domain";
@@ -58,7 +59,7 @@ export function TaskCardView({ task, stripColor, assignee, labels, today, isDone
             className="grid size-7 shrink-0 place-items-center rounded-lg text-base leading-none"
             style={{ backgroundColor: `color-mix(in oklab, ${stripColor} 18%, transparent)` }}
           >
-            {type.emoji}
+            <TypeIcon type={task.type} className="size-4" />
           </span>
           <span className="font-semibold tabular-nums text-muted-foreground">{task.key}</span>
           <span
@@ -110,7 +111,7 @@ export function TaskCardView({ task, stripColor, assignee, labels, today, isDone
           ) : null}
           {task.platform ? (
             <span className={metaChip} title={PLATFORMS[task.platform].label} aria-label={PLATFORMS[task.platform].label}>
-              {PLATFORMS[task.platform].emoji}
+              <PlatformIcon platform={task.platform} className="size-3.5" />
             </span>
           ) : null}
           <span className="ml-auto">

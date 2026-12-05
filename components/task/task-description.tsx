@@ -62,7 +62,7 @@ export function TaskDescription({ task, description }: { task: TaskCard; descrip
       <div className="flex items-center justify-between">
         <h3 id="desc-heading" className="text-sm font-extrabold">Description</h3>
         <span role="status" className="text-xs font-semibold text-muted-foreground">
-          {state === "saving" ? "Saving…" : state === "saved" ? "Saved ✓" : state === "error" ? "Couldn't save — try again" : ""}
+          {state === "saving" ? "Saving…" : state === "saved" ? "Saved" : state === "error" ? "Couldn't save — try again" : ""}
         </span>
       </div>
       <RichEditor

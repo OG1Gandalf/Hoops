@@ -48,5 +48,5 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 
 - Reference: https://dribbble.com/shots/24948248-Ticket-Booking-Dashboard. Taken: palette, rounded white cards, top navigation, chip styles, dark primary buttons. Not taken: the ticket-specific content, the light-only assumption (dark mode is kept).
 - Navigation is a top bar. Six tabs are shown at wide screens (My Day, Board, Projects, Backlog, Weekly Cycle, Calendar) and the rest live under "More"; Settings is the gear icon. Between tablet and laptop widths the tabs collapse into a menu button; phones keep the bottom tab bar.
-- Emoji and the fun tone stay; colourful per-item icon tints were removed from the navigation.
+- Emoji is not used anywhere in the product. Task types, platforms and empty states use Lucide icons; comment reactions store keys like `like` and `love`. The `emoji` database columns stay (no rename) but are empty.
 - The app name is shown lowercase ("hoops") in the logo, like the reference wordmark.

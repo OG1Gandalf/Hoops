@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { FileText, Link2, Paperclip, Trash2, UploadCloud } from "lucide-react";
+import { Camera, FileText, Folder, Link2, Paperclip, Play, Trash2, UploadCloud } from "lucide-react";
 import { useRef, useState, type DragEvent } from "react";
 import { toast } from "sonner";
 import { useIdentity } from "@/components/identity/identity-provider";
@@ -187,7 +187,7 @@ function AttachmentCard({ attachment, onRemove }: { attachment: TaskAttachment; 
           <img src={signed.data} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
         ) : (
           <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-lg bg-muted text-xl">
-            {kind ? kind.emoji : <FileText className="size-5 text-muted-foreground" />}
+            {kind ? <LinkKindIcon kind={kind.kind} /> : <FileText className="size-5 text-muted-foreground" />}
           </span>
         )}
         <span className="min-w-0">
@@ -202,4 +202,9 @@ function AttachmentCard({ attachment, onRemove }: { attachment: TaskAttachment; 
       </Button>
     </li>
   );
+}
+
+function LinkKindIcon({ kind }: { kind: "drive" | "youtube" | "instagram" | "link" }) {
+  const Icon = kind === "drive" ? Folder : kind === "youtube" ? Play : kind === "instagram" ? Camera : Link2;
+  return <Icon className="size-5 text-muted-foreground" aria-hidden />;
 }

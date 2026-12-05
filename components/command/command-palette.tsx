@@ -8,8 +8,8 @@ import { useNewTask } from "@/components/task/new-task-provider";
 import {
   Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut,
 } from "@/components/ui/command";
+import { TypeIcon } from "@/components/glyphs";
 import { NAV_ITEMS } from "@/components/shell/nav-items";
-import { TASK_TYPES } from "@/lib/domain";
 import { useOpenTask } from "@/lib/hooks/use-open-task";
 import { useTasks, useWorkspaceMeta } from "@/lib/hooks/use-workspace-data";
 
@@ -52,7 +52,7 @@ export function CommandPalette() {
       <Command>
       <CommandInput placeholder="Search tasks, projects, screens…" />
       <CommandList>
-        <CommandEmpty>Nothing found 🤷</CommandEmpty>
+        <CommandEmpty>Nothing found</CommandEmpty>
         <CommandGroup heading="Actions">
           <CommandItem value="new task create add" onSelect={() => run(() => openNewTask())}>
             <Plus aria-hidden /> New task <CommandShortcut>C</CommandShortcut>
@@ -74,7 +74,7 @@ export function CommandPalette() {
         <CommandGroup heading="Projects">
           {meta.projects.map((p) => (
             <CommandItem key={p.id} value={`project ${p.name} ${p.key}`} onSelect={() => run(() => router.push(`/projects/${p.id}/board`))}>
-              <span aria-hidden>{p.emoji}</span> {p.name}
+              {p.name}
               <CommandShortcut>{p.key}</CommandShortcut>
             </CommandItem>
           ))}
@@ -82,7 +82,7 @@ export function CommandPalette() {
         <CommandGroup heading="Tasks">
           {tasks.map((t) => (
             <CommandItem key={t.id} value={`${t.key} ${t.title}`} onSelect={() => run(() => openTask(t.key))}>
-              <span aria-hidden>{TASK_TYPES[t.type].emoji}</span>
+              <TypeIcon type={t.type} className="size-4 text-muted-foreground" />
               <span className="min-w-0 flex-1 truncate">{t.title}</span>
               <CommandShortcut>{t.key}</CommandShortcut>
             </CommandItem>

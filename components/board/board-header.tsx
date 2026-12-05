@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Plus, Settings2 } from "lucide-react";
+import { ChevronDown, FolderKanban, Plus, Settings2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,17 +15,21 @@ export function ProjectSwitcher({ current, projects }: SwitcherProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" className="h-10 gap-2 rounded-xl px-3 text-base font-extrabold shadow-none" />}>
-        <span aria-hidden>{current?.emoji ?? "🗂️"}</span>
+        {current ? (
+          <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: current.color }} />
+        ) : (
+          <FolderKanban className="size-4 text-muted-foreground" aria-hidden />
+        )}
         {current ? current.name : "All projects"}
         <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">
         <DropdownMenuItem render={<Link href="/board" />}>
-          <span aria-hidden>🗂️</span> All projects
+          <FolderKanban aria-hidden /> All projects
         </DropdownMenuItem>
         {projects.map((p) => (
           <DropdownMenuItem key={p.id} render={<Link href={`/projects/${p.id}/board`} />}>
-            <span aria-hidden>{p.emoji}</span>
+            <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: p.color }} />
             <span className="flex-1 truncate">{p.name}</span>
             <span className="text-xs font-bold text-muted-foreground">{p.key}</span>
           </DropdownMenuItem>
@@ -51,11 +55,11 @@ export function CycleSelect({ value, onChange, cycles }: CycleProps) {
       value={value}
       onValueChange={(next) => onChange(next ?? "active")}
       options={[
-        { value: "active", label: active ? `🚀 ${active.name}` : "🚀 Active cycle (none running)" },
-        { value: "all", label: "📅 All cycles" },
+        { value: "active", label: active ? active.name : "Active cycle (none running)" },
+        { value: "all", label: "All cycles" },
         ...[...cycles]
           .sort((a, b) => rank[a.status] - rank[b.status] || b.startDate.localeCompare(a.startDate))
-          .map((c) => ({ value: c.id, label: `${c.name}${c.status === "completed" ? " ✅" : ""}` })),
+          .map((c) => ({ value: c.id, label: `${c.name}${c.status === "completed" ? " (done)" : ""}` })),
       ]}
     />
   );

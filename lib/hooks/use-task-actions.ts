@@ -111,7 +111,7 @@ export function useTaskActions() {
       celebrateIfDone(task, toStatusId);
       if (toStatusId !== task.statusId) {
         const target = statusById.get(toStatusId);
-        toast(`Moved ${task.key} to ${target?.emoji ?? ""} ${target?.name ?? "new column"}`, {
+        toast(`Moved ${task.key} to ${target?.name ?? "new column"}`, {
           duration: 5000,
           action: { label: "Undo", onClick: () => void updateTask({ ...task, ...patch }, before) },
         });

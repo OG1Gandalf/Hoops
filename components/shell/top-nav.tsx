@@ -96,7 +96,7 @@ export function TopNav() {
             <button
               type="button"
               aria-label="Notifications"
-              onClick={() => toast("Notifications arrive in a later phase 🔔")}
+              onClick={() => toast("Notifications arrive in a later phase")}
               className={circleButton}
             >
               <Bell />

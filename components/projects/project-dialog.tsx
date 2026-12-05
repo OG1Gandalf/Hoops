@@ -12,14 +12,13 @@ import { OptionSelect } from "@/components/ui/option-select";
 import { Textarea } from "@/components/ui/textarea";
 import { suggestKey, type ProjectInput } from "@/lib/queries/projects";
 import type { Client, Project } from "@/lib/types";
-import { ColorPicker, EmojiPicker } from "./pickers";
+import { ColorPicker } from "./pickers";
 
 const schema = z
   .object({
     name: z.string().trim().min(1, "Give the project a name").max(80),
     key: z.string().trim().toUpperCase().regex(/^[A-Z][A-Z0-9]{1,9}$/, "2–10 letters or digits, starting with a letter"),
     clientId: z.string().nullable(),
-    emoji: z.string().min(1),
     color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
     description: z.string().max(2000),
     startDate: z.string(),
@@ -60,7 +59,6 @@ function ProjectForm({ project, clients, takenKeys, defaultClientId, onSubmit, o
       name: project?.name ?? "",
       key: project?.key ?? "",
       clientId: project?.clientId ?? defaultClientId ?? null,
-      emoji: project?.emoji ?? "📁",
       color: project?.color ?? "#7C3AED",
       description: project?.description ?? "",
       startDate: project?.startDate ?? "",
@@ -87,7 +85,7 @@ function ProjectForm({ project, clients, takenKeys, defaultClientId, onSubmit, o
   return (
     <form onSubmit={submit} className="grid gap-3" noValidate>
       <DialogHeader>
-        <DialogTitle>{project ? "Edit project" : "New project"} 🚀</DialogTitle>
+        <DialogTitle>{project ? "Edit project" : "New project"}</DialogTitle>
         <DialogDescription>The key becomes the prefix of every task, like VEGA-12.</DialogDescription>
       </DialogHeader>
       <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
@@ -127,10 +125,6 @@ function ProjectForm({ project, clients, takenKeys, defaultClientId, onSubmit, o
             />
           )}
         />
-      </div>
-      <div className="grid gap-1.5">
-        <Label>Emoji</Label>
-        <Controller control={control} name="emoji" render={({ field }) => <EmojiPicker value={field.value} onChange={field.onChange} />} />
       </div>
       <div className="grid gap-1.5">
         <Label>Colour</Label>

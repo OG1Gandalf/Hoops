@@ -1,7 +1,8 @@
 "use client";
 
 import { formatDistanceToNow, parseISO } from "date-fns";
-import { Pencil, SmilePlus, Trash2 } from "lucide-react";
+import { Eye, Hand, Heart, PartyPopper, Pencil, Smile, SmilePlus, ThumbsUp, Trash2 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { RichContent } from "@/components/editor/rich-content";
@@ -20,7 +21,14 @@ import { getBrowserSupabase } from "@/lib/supabase/browser";
 import type { Json } from "@/lib/supabase/database.types";
 import type { TaskCard } from "@/lib/types";
 
-const REACTIONS = ["👍", "❤️", "🎉", "😂", "🙌", "👀"];
+const REACTIONS: { id: string; label: string; icon: LucideIcon }[] = [
+  { id: "like", label: "Like", icon: ThumbsUp },
+  { id: "love", label: "Love", icon: Heart },
+  { id: "celebrate", label: "Celebrate", icon: PartyPopper },
+  { id: "smile", label: "Smile", icon: Smile },
+  { id: "support", label: "Support", icon: Hand },
+  { id: "seen", label: "Seen", icon: Eye },
+];
 
 type Props = {
   task: TaskCard;
@@ -94,7 +102,7 @@ export function TaskComments({ task, typingNames, onTyping }: Props) {
     <div className="space-y-4">
       {isPending ? <p className="text-sm text-muted-foreground">Loading comments…</p> : null}
       {!isPending && comments.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No comments yet. Be the first! 💬</p>
+        <p className="text-sm text-muted-foreground">No comments yet. Be the first.</p>
       ) : null}
 
       <ul className="space-y-4" aria-label="Comments">
@@ -157,9 +165,9 @@ function CommentItem({ comment, meId, onEdit, onDelete, onReact }: ItemProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const mine = meId !== null && comment.authorId === meId;
 
-  const grouped = REACTIONS.map((emoji) => {
-    const users = comment.reactions.filter((r) => r.emoji === emoji).map((r) => r.userId);
-    return { emoji, count: users.length, mine: meId !== null && users.includes(meId), names: users.map((id) => team.find((m) => m.id === id)?.full_name ?? "someone") };
+  const grouped = REACTIONS.map((reaction) => {
+    const users = comment.reactions.filter((r) => r.emoji === reaction.id).map((r) => r.userId);
+    return { ...reaction, count: users.length, mine: meId !== null && users.includes(meId), names: users.map((id) => team.find((m) => m.id === id)?.full_name ?? "someone") };
   });
 
   return (
@@ -203,15 +211,15 @@ function CommentItem({ comment, meId, onEdit, onDelete, onReact }: ItemProps) {
           <div className="flex flex-wrap items-center gap-1">
             {grouped.filter((g) => g.count > 0).map((g) => (
               <button
-                key={g.emoji}
+                key={g.id}
                 type="button"
                 title={g.names.join(", ")}
                 aria-pressed={g.mine}
-                aria-label={`${g.emoji} ${g.count}${g.mine ? ", you reacted" : ""}`}
-                onClick={() => void onReact(g.emoji, !g.mine)}
-                className="rounded-full border border-border bg-card px-2 py-0.5 text-xs font-bold outline-none aria-pressed:border-primary aria-pressed:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={`${g.label} ${g.count}${g.mine ? ", you reacted" : ""}`}
+                onClick={() => void onReact(g.id, !g.mine)}
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2 py-0.5 text-xs font-bold outline-none aria-pressed:border-primary aria-pressed:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {g.emoji} {g.count}
+                <g.icon className="size-3.5" aria-hidden /> {g.count}
               </button>
             ))}
             {meId ? (
@@ -222,13 +230,13 @@ function CommentItem({ comment, meId, onEdit, onDelete, onReact }: ItemProps) {
                 <PopoverContent align="start" className="w-auto flex-row gap-1 p-1.5">
                   {grouped.map((g) => (
                     <button
-                      key={g.emoji}
+                      key={g.id}
                       type="button"
-                      aria-label={`React ${g.emoji}`}
-                      onClick={() => void onReact(g.emoji, !g.mine)}
-                      className="rounded-md p-1 text-lg outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-label={g.label}
+                      onClick={() => void onReact(g.id, !g.mine)}
+                      className="grid size-8 place-items-center rounded-md outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      {g.emoji}
+                      <g.icon className="size-4" aria-hidden />
                     </button>
                   ))}
                 </PopoverContent>

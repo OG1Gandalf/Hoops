@@ -10,7 +10,6 @@ export type MyDayTask = {
   type: TaskType;
   priority: TaskPriority;
   statusName: string;
-  statusEmoji: string | null;
   statusCategory: StatusCategory;
   assigneeId: string | null;
   dueDate: string | null;
@@ -43,7 +42,7 @@ export async function getMyDayData(): Promise<MyDayData> {
   const week = weekRange(today, workspace.week_starts_on);
 
   const [statuses, projects, clients, tasks, cycles, standups, timeLogs] = await Promise.all([
-    supabase.from("workflow_statuses").select("id, name, emoji, category").eq("workspace_id", workspace.id),
+    supabase.from("workflow_statuses").select("id, name, category").eq("workspace_id", workspace.id),
     supabase.from("projects").select("id, key, color, client_id").eq("workspace_id", workspace.id),
     supabase.from("clients").select("id, brand_color").eq("workspace_id", workspace.id),
     supabase
@@ -88,7 +87,6 @@ export async function getMyDayData(): Promise<MyDayData> {
         type: t.type as TaskType,
         priority: t.priority as TaskPriority,
         statusName: status.name,
-        statusEmoji: status.emoji,
         statusCategory: status.category as StatusCategory,
         assigneeId: t.assignee_id,
         dueDate: t.due_date,

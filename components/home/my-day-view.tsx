@@ -23,7 +23,7 @@ export function MyDayView({ data }: { data: MyDayData }) {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">
-            {greeting.text}, {me.full_name.split(" ")[0]} <span aria-hidden>{greeting.emoji}</span>
+            {greeting.text}, {me.full_name.split(" ")[0]}
           </h1>
           <p className="mt-1 text-sm font-medium text-muted-foreground">
             {format(parseISO(data.today), "EEEE, d MMMM")}
@@ -33,7 +33,7 @@ export function MyDayView({ data }: { data: MyDayData }) {
           className="rounded-full bg-card px-3.5 py-1.5 text-sm font-bold shadow-xs ring-1 ring-border"
           title="Consecutive workdays with a standup"
         >
-          <span aria-hidden>🔥</span> {me.current_streak}-day streak
+          {me.current_streak}-day streak
         </p>
       </header>
 

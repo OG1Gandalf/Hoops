@@ -84,7 +84,7 @@ export function FiltersBar({ filters, onChange }: Props) {
         onClick={() => onChange({ mine: !filters.mine })}
         className="rounded-xl"
       >
-        🙋 Mine
+        Mine
       </Button>
 
       <Popover>
@@ -103,7 +103,7 @@ export function FiltersBar({ filters, onChange }: Props) {
                   checked={filters.assignees.includes(row.id)}
                   onCheckedChange={(checked) => toggleAssignee(row.id, checked === true)}
                 />
-                {row.member ? <PersonAvatar person={row.member} size="sm" /> : <span aria-hidden>🫥</span>}
+                {row.member ? <PersonAvatar person={row.member} size="sm" /> : <span aria-hidden className="size-6 rounded-full border border-dashed border-border" />}
                 <span className="truncate font-medium">{row.label}</span>
               </label>
             ),
@@ -127,7 +127,7 @@ export function FiltersBar({ filters, onChange }: Props) {
         value={filters.type}
         onValueChange={(type) => onChange({ type: type as TaskType | null })}
         noneLabel="All types"
-        options={TASK_TYPE_KEYS.map((t) => ({ value: t, label: `${TASK_TYPES[t].emoji} ${TASK_TYPES[t].label}` }))}
+        options={TASK_TYPE_KEYS.map((t) => ({ value: t, label: TASK_TYPES[t].label }))}
       />
       <OptionSelect
         size="sm"
@@ -136,7 +136,7 @@ export function FiltersBar({ filters, onChange }: Props) {
         value={filters.priority}
         onValueChange={(priority) => onChange({ priority: priority as TaskPriority | null })}
         noneLabel="Any priority"
-        options={PRIORITY_KEYS.map((p) => ({ value: p, label: `${PRIORITIES[p].emoji} ${PRIORITIES[p].label}` }))}
+        options={PRIORITY_KEYS.map((p) => ({ value: p, label: PRIORITIES[p].label }))}
       />
       {meta.labels.length > 0 ? (
         <OptionSelect

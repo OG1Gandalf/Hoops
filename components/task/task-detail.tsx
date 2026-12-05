@@ -1,6 +1,8 @@
 "use client";
 
-import { Check, ExternalLink, Link2, Trash2 } from "lucide-react";
+import { Check, ExternalLink, Link2, Search, Trash2 } from "lucide-react";
+import { TypeIcon } from "@/components/glyphs";
+import { TASK_TYPES } from "@/lib/domain";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -11,7 +13,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { statusesForBoard } from "@/lib/board/columns";
 import { sortByBoardRank } from "@/lib/board/ranks";
-import { TASK_TYPES } from "@/lib/domain";
 import { usePresence } from "@/lib/hooks/use-presence";
 import { useTaskActions } from "@/lib/hooks/use-task-actions";
 import { useTaskDetail } from "@/lib/hooks/use-task-detail";
@@ -44,7 +45,9 @@ export function TaskDetail({ taskKey, layout, onGone }: Props) {
     if (detail.isPending) return <DetailSkeleton />;
     return (
       <div className="grid place-items-center gap-3 py-16 text-center">
-        <div aria-hidden className="grid size-20 place-items-center rounded-3xl bg-accent text-4xl">🔍</div>
+        <div aria-hidden className="grid size-20 place-items-center rounded-3xl bg-card text-primary shadow-xs ring-1 ring-border">
+          <Search className="size-8" />
+        </div>
         <h2 className="text-lg font-extrabold">Can&apos;t find {key}</h2>
         <p className="text-sm text-muted-foreground">It may have been deleted, or the link has a typo.</p>
         <Button variant="outline" onClick={onGone}>Back to the board</Button>
@@ -82,7 +85,6 @@ function TaskDetailBody({
   const { tasks } = useTasks();
   const { moveTask, deleteTask, updateTask } = useTaskActions();
   const { viewers, setTyping } = usePresence(`task:${task.id}`);
-  const type = TASK_TYPES[task.type];
   const isDone = statusById.get(task.statusId)?.category === "done";
 
   const markDone = () => {
@@ -110,8 +112,8 @@ function TaskDetailBody({
       <TaskAttachments task={task} />
       <Tabs defaultValue="comments">
         <TabsList>
-          <TabsTrigger value="comments">💬 Comments</TabsTrigger>
-          <TabsTrigger value="activity">🕘 Activity</TabsTrigger>
+          <TabsTrigger value="comments">Comments</TabsTrigger>
+          <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
         <TabsContent value="comments" className="pt-3">
           <TaskComments task={task} typingNames={typingNames} onTyping={setTyping} />
@@ -127,7 +129,7 @@ function TaskDetailBody({
     <div className="space-y-5">
       <header className="space-y-3">
         <div className={cn("flex flex-wrap items-center gap-2", layout === "drawer" && "pr-10")}>
-          <span aria-hidden className="text-xl" title={type.label}>{type.emoji}</span>
+          <span aria-hidden title={TASK_TYPES[task.type].label}><TypeIcon type={task.type} className="size-5 text-muted-foreground" /></span>
           <span className="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-extrabold tabular-nums">{task.key}</span>
           <PresenceAvatars viewers={viewers} />
           <div className="ml-auto flex items-center gap-1">
@@ -165,7 +167,7 @@ function TaskDetailBody({
         <TitleField task={task} onSave={(title) => void updateTask(task, { title })} />
         {!me ? (
           <p className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground">
-            👋 Pick who you are (top right) so your changes are credited to you.
+            Pick who you are (top right) so your changes are credited to you.
           </p>
         ) : null}
       </header>

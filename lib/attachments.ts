@@ -37,19 +37,19 @@ export function safeFileName(name: string): string {
   return cleaned.slice(-80) || "file";
 }
 
-export type LinkKind = { kind: "drive" | "youtube" | "instagram" | "link"; label: string; emoji: string };
+export type LinkKind = { kind: "drive" | "youtube" | "instagram" | "link"; label: string };
 
 export function classifyLink(url: string): LinkKind {
   let host = "";
   try {
     host = new URL(url).hostname.replace(/^www\./, "");
   } catch {
-    return { kind: "link", label: "Link", emoji: "🔗" };
+    return { kind: "link", label: "Link" };
   }
-  if (host.endsWith("drive.google.com") || host.endsWith("docs.google.com")) return { kind: "drive", label: "Google Drive", emoji: "📁" };
-  if (host.endsWith("youtube.com") || host === "youtu.be") return { kind: "youtube", label: "YouTube", emoji: "▶️" };
-  if (host.endsWith("instagram.com")) return { kind: "instagram", label: "Instagram", emoji: "📸" };
-  return { kind: "link", label: host || "Link", emoji: "🔗" };
+  if (host.endsWith("drive.google.com") || host.endsWith("docs.google.com")) return { kind: "drive", label: "Google Drive" };
+  if (host.endsWith("youtube.com") || host === "youtu.be") return { kind: "youtube", label: "YouTube" };
+  if (host.endsWith("instagram.com")) return { kind: "instagram", label: "Instagram" };
+  return { kind: "link", label: host || "Link" };
 }
 
 /** Only http(s) links are allowed, so a pasted `javascript:` URL can never become a clickable link. */
