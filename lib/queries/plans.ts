@@ -74,6 +74,40 @@ export async function fetchDailyPlan(
   };
 }
 
+/** Everyone's plans (with items) between two dates, inclusive. */
+export async function fetchPlansInRange(
+  supabase: Supabase,
+  workspaceId: string,
+  start: string,
+  end: string,
+): Promise<DailyPlan[]> {
+  const plans = unwrap(
+    await supabase
+      .from("daily_plans")
+      .select("id, user_id, date, notes")
+      .eq("workspace_id", workspaceId)
+      .gte("date", start)
+      .lte("date", end),
+    "daily plans",
+  );
+  if (plans.length === 0) return [];
+  const items = unwrap(
+    await supabase
+      .from("daily_plan_items")
+      .select("id, daily_plan_id, task_id, custom_title, start_time, end_time, position, is_done")
+      .in("daily_plan_id", plans.map((p) => p.id))
+      .order("position"),
+    "plan items",
+  ).map(toItem);
+  return plans.map((p) => ({
+    id: p.id,
+    userId: p.user_id,
+    date: p.date,
+    notes: p.notes,
+    items: items.filter((i) => i.planId === p.id),
+  }));
+}
+
 export async function ensureDailyPlan(
   supabase: Supabase,
   workspaceId: string,

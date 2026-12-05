@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
-import { CalendarDays } from "lucide-react";
-import { ComingSoon } from "@/components/fun/coming-soon";
+import { Suspense } from "react";
+import { CalendarPage } from "@/components/calendar/calendar-page";
 
 export const metadata: Metadata = { title: "Calendar" };
 
-export default function CalendarPage() {
+export default function Page() {
   return (
-    <ComingSoon
-      icon={CalendarDays}
-      title="Calendar"
-      phase={5}
-      blurb="The content calendar by publish date, plus the team's weekly schedule."
-    />
+    <Suspense fallback={<p className="pt-10 text-sm text-muted-foreground">Loading the calendar</p>}>
+      <CalendarPage />
+    </Suspense>
   );
 }

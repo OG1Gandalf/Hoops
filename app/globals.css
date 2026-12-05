@@ -205,3 +205,11 @@
   color: var(--muted-foreground);
   float: left; height: 0; pointer-events: none;
 }
+
+/* ---- Print (client calendar, weekly report) ---- */
+@media print {
+  @page { margin: 12mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  [data-sonner-toaster], [data-print-hide] { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

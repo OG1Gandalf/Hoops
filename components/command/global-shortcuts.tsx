@@ -31,7 +31,7 @@ export function GlobalShortcuts() {
       aria-label="New task (C)"
       title="New task (C)"
       onClick={() => openNewTask()}
-      className="fixed bottom-24 right-4 z-40 size-14 rounded-full shadow-lg md:bottom-6 md:right-6"
+      className="fixed bottom-24 right-4 z-40 size-14 rounded-full shadow-lg md:bottom-6 md:right-6 print:hidden"
     >
       <Plus className="size-6" aria-hidden />
     </Button>
