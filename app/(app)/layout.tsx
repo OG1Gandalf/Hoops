@@ -1,0 +1,31 @@
+import { Suspense, type ReactNode } from "react";
+import { IdentityProvider } from "@/components/identity/identity-provider";
+import { SetupScreen } from "@/components/fun/setup-screen";
+import { AppShell } from "@/components/shell/app-shell";
+import { ShellSkeleton } from "@/components/shell/shell-skeleton";
+import { SetupError } from "@/lib/queries/errors";
+import { getWorkspaceAndTeam } from "@/lib/queries/team";
+
+export default function AppLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<ShellSkeleton />}>
+      <ShellLoader>{children}</ShellLoader>
+    </Suspense>
+  );
+}
+
+async function ShellLoader({ children }: { children: ReactNode }) {
+  let loaded: Awaited<ReturnType<typeof getWorkspaceAndTeam>>;
+  try {
+    loaded = await getWorkspaceAndTeam();
+  } catch (error) {
+    if (error instanceof SetupError) return <SetupScreen kind={error.kind} detail={error.message} />;
+    throw error;
+  }
+
+  return (
+    <IdentityProvider team={loaded.team}>
+      <AppShell workspaceName={loaded.workspace.name}>{children}</AppShell>
+    </IdentityProvider>
+  );
+}
