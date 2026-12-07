@@ -57,10 +57,10 @@ export async function registerWithEmail(
     };
   }
 
-  // Welcome email is enqueued by DB trigger; nudge the worker without blocking signup.
+  // Welcome email is optional — never blocks signup or surfaces errors.
   try {
-    const { nudgeEmailOutbox } = await import("@/app/actions/email");
-    void nudgeEmailOutbox();
+    const { queueWelcomeEmail } = await import("@/app/actions/email");
+    void queueWelcomeEmail({ email });
   } catch {
     /* ignore */
   }

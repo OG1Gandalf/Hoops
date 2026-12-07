@@ -35,7 +35,6 @@ import {
   deleteLabel,
   deleteStatus,
   exportWorkspaceData,
-  fetchEmailOutboxLog,
   fetchTrash,
   patchWorkspace,
   reorderStatuses,
@@ -44,6 +43,7 @@ import {
   updateStatus,
   type TrashItem,
 } from "@/lib/queries/settings";
+import { getEmailAdminPanel, sendTestEmailToMe } from "@/app/actions/email";
 import { readPrefs, writePrefs } from "@/lib/settings";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { TASK_TYPE_KEYS, type StatusCategory, type TaskType, type WorkflowStatus } from "@/lib/types";
@@ -72,7 +72,7 @@ export function SettingsPage() {
       <ClientsProjectsSection />
       <TrashSection />
       <ExportSection />
-      <EmailLogSection />
+      <EmailSettingsSection />
     </div>
   );
 }
@@ -551,61 +551,122 @@ function ExportSection() {
   );
 }
 
-function EmailLogSection() {
+function EmailSettingsSection() {
   const { workspace, isAdmin } = useIdentity();
-  const logQuery = useQuery({
-    queryKey: ["email-outbox-log", workspace.id],
-    queryFn: () => fetchEmailOutboxLog(getBrowserSupabase(), workspace.id),
+  const [testBusy, setTestBusy] = useState(false);
+  const panelQuery = useQuery({
+    queryKey: ["email-admin-panel", workspace.id],
+    queryFn: async () => {
+      const res = await getEmailAdminPanel(workspace.id);
+      if (!res.ok) throw new Error(res.error);
+      return res;
+    },
     enabled: isAdmin,
   });
 
   if (!isAdmin) return null;
 
+  const status = panelQuery.data?.status;
+  const rows = panelQuery.data?.rows ?? [];
+
+  const sendTest = async () => {
+    setTestBusy(true);
+    try {
+      const res = await sendTestEmailToMe(workspace.id);
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success("Test email sent — check your inbox");
+      await panelQuery.refetch();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't send test email");
+    } finally {
+      setTestBusy(false);
+    }
+  };
+
   return (
     <Section
-      title="Email log"
-      description="Recent transactional emails for this workspace (status only — no message bodies)."
+      title="Email"
+      description="Optional. Invites and task emails keep working in the app even when email is off."
     >
-      {logQuery.isPending ? (
-        <Skeleton className="h-24 rounded-xl" />
-      ) : logQuery.isError ? (
-        <p className="text-sm text-muted-foreground">Couldn't load the email log.</p>
-      ) : (logQuery.data ?? []).length === 0 ? (
-        <p className="text-sm text-muted-foreground">No emails queued yet.</p>
+      {panelQuery.isPending ? (
+        <Skeleton className="h-28 rounded-xl" />
+      ) : panelQuery.isError ? (
+        <p className="text-sm text-muted-foreground">Could not load email settings.</p>
       ) : (
-        <ul className="space-y-1.5">
-          {(logQuery.data ?? []).map((row) => (
-            <li
-              key={row.id}
-              className="flex flex-wrap items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm"
-            >
-              <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold uppercase text-muted-foreground">
-                {row.type}
-              </span>
-              <span className="min-w-0 flex-1 truncate font-medium">{row.to_email}</span>
-              <span
-                className={cn(
-                  "rounded-full px-2 py-0.5 text-xs font-bold uppercase",
-                  row.status === "sent" && "bg-emerald-500/15 text-emerald-700",
-                  row.status === "failed" && "bg-rose-500/15 text-rose-700",
-                  row.status === "pending" && "bg-amber-500/15 text-amber-700",
-                  row.status === "skipped" && "bg-muted text-muted-foreground",
-                  row.status === "sending" && "bg-sky-500/15 text-sky-700",
-                )}
-              >
-                {row.status}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {format(parseISO(row.created_at), "d MMM HH:mm")}
-              </span>
-              {row.last_error ? (
-                <span className="w-full truncate text-xs text-muted-foreground" title={row.last_error}>
-                  {row.last_error}
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="rounded-xl border border-border px-3 py-3 text-sm">
+            <div className="font-semibold">Status</div>
+            <p className="mt-1 text-muted-foreground">{status?.label ?? "Not connected"}</p>
+            {status?.from ? (
+              <p className="mt-1 text-xs text-muted-foreground">Sending as {status.from}</p>
+            ) : null}
+          </div>
+
+          {status?.status === "not_connected" ? (
+            <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+              <li>Create a free account at Resend.</li>
+              <li>Create an API key and paste it in Vercel as RESEND_API_KEY, then Redeploy.</li>
+              <li>
+                Run the SQL file <code className="text-xs">supabase/EMAIL_SETUP.sql</code> once in
+                Supabase.
+              </li>
+              <li>
+                Full beginner steps:{" "}
+                <a className="font-semibold text-foreground underline" href="/SETUP_EMAIL.md" target="_blank" rel="noreferrer">
+                  SETUP_EMAIL.md
+                </a>
+                {" "}(also in the project folder).
+              </li>
+            </ol>
+          ) : null}
+
+          <Button className="rounded-xl" disabled={testBusy} onClick={() => void sendTest()}>
+            {testBusy ? "Sending…" : "Send test email to me"}
+          </Button>
+
+          <div>
+            <div className="mb-2 text-sm font-semibold">Last 10 emails</div>
+            {rows.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No emails yet.</p>
+            ) : (
+              <ul className="space-y-1.5">
+                {rows.map((row) => (
+                  <li
+                    key={row.id}
+                    className="flex flex-wrap items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm"
+                  >
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold uppercase text-muted-foreground">
+                      {row.event_type}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-medium">{row.to_email}</span>
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-xs font-bold uppercase",
+                        row.status === "sent" && "bg-emerald-500/15 text-emerald-700",
+                        row.status === "failed" && "bg-rose-500/15 text-rose-700",
+                        row.status === "pending" && "bg-amber-500/15 text-amber-700",
+                        row.status === "skipped" && "bg-muted text-muted-foreground",
+                      )}
+                    >
+                      {row.status}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {format(parseISO(row.created_at), "d MMM HH:mm")}
+                    </span>
+                    {row.last_error ? (
+                      <span className="w-full truncate text-xs text-muted-foreground" title={row.last_error}>
+                        {row.last_error}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
       )}
     </Section>
   );

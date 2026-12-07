@@ -72,9 +72,13 @@ export function useTaskActions() {
         await patchTask(getBrowserSupabase(), task.id, patch, actorId);
         if (patch.statusId) celebrateIfDone(task, patch.statusId);
         if (patch.assigneeId !== undefined && patch.assigneeId !== task.assigneeId) {
-          const { nudgeEmailOutbox } = await import("@/app/actions/email");
-          // Assignment emails are delayed ~2m for digesting; nudge after that window.
-          window.setTimeout(() => void nudgeEmailOutbox(), 130_000);
+          const { queueTaskAssignedEmail } = await import("@/app/actions/email");
+          void queueTaskAssignedEmail({
+            workspaceId: workspace.id,
+            taskId: task.id,
+            assigneeId: patch.assigneeId ?? "",
+            actorId,
+          });
         }
         refreshActivity(task.id);
         return true;
@@ -84,7 +88,7 @@ export function useTaskActions() {
         return false;
       }
     },
-    [actorId, celebrateIfDone, mapTasks, refreshActivity, restore, snapshot],
+    [actorId, celebrateIfDone, mapTasks, refreshActivity, restore, snapshot, workspace.id],
   );
 
   /** Move a card to a column position (and ranks) with an undo toast. */

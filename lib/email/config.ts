@@ -1,27 +1,38 @@
 import "server-only";
 
+const DEFAULT_FROM = "Hoops <onboarding@resend.dev>";
+
 export type EmailConfig = {
-  enabled: boolean;
+  /** True whenever RESEND_API_KEY is set (no separate EMAIL_ENABLED flag). */
+  configured: boolean;
   apiKey: string | null;
-  from: string | null;
+  from: string;
   replyTo: string | null;
   siteUrl: string;
+  /** True when using Resend's shared sender (only delivers to the Resend account owner). */
+  usingSharedSender: boolean;
 };
 
 export function getEmailConfig(): EmailConfig {
   const apiKey = process.env.RESEND_API_KEY?.trim() || null;
-  const from = process.env.EMAIL_FROM?.trim() || null;
+  const fromRaw = process.env.EMAIL_FROM?.trim() || DEFAULT_FROM;
   const replyTo = process.env.EMAIL_REPLY_TO?.trim() || null;
-  const enabledFlag = process.env.EMAIL_ENABLED === "true";
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
 
+  const usingSharedSender = /onboarding@resend\.dev|beth\.t@example\.com/i.test(fromRaw);
+
   return {
-    enabled: enabledFlag && Boolean(apiKey) && Boolean(from),
+    configured: Boolean(apiKey),
     apiKey,
-    from,
+    from: fromRaw,
     replyTo,
     siteUrl,
+    usingSharedSender,
   };
+}
+
+export function getDefaultEmailFrom(): string {
+  return DEFAULT_FROM;
 }

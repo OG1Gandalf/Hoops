@@ -1376,50 +1376,47 @@ export type Database = {
         Row: {
           id: string
           workspace_id: string | null
-          type: string
+          to_profile_id: string | null
           to_email: string
-          to_user_id: string | null
-          payload: Json
-          idempotency_key: string
+          event_type: string
+          subject: string
+          html: string
+          text: string
           status: string
           attempts: number
           last_error: string | null
-          send_after: string
-          provider_message_id: string | null
-          sent_at: string | null
           created_at: string
+          sent_at: string | null
         }
         Insert: {
           id?: string
           workspace_id?: string | null
-          type: string
+          to_profile_id?: string | null
           to_email: string
-          to_user_id?: string | null
-          payload?: Json
-          idempotency_key: string
+          event_type: string
+          subject: string
+          html: string
+          text?: string
           status?: string
           attempts?: number
           last_error?: string | null
-          send_after?: string
-          provider_message_id?: string | null
-          sent_at?: string | null
           created_at?: string
+          sent_at?: string | null
         }
         Update: {
           id?: string
           workspace_id?: string | null
-          type?: string
+          to_profile_id?: string | null
           to_email?: string
-          to_user_id?: string | null
-          payload?: Json
-          idempotency_key?: string
+          event_type?: string
+          subject?: string
+          html?: string
+          text?: string
           status?: string
           attempts?: number
           last_error?: string | null
-          send_after?: string
-          provider_message_id?: string | null
-          sent_at?: string | null
           created_at?: string
+          sent_at?: string | null
         }
         Relationships: []
       }
@@ -1674,11 +1671,12 @@ export type Database = {
         Args: { p_workspace_id: string }
         Returns: {
           id: string
-          type: string
+          event_type: string
           to_email: string
           status: string
           attempts: number
           last_error: string | null
+          subject: string
           sent_at: string | null
           created_at: string
         }[]

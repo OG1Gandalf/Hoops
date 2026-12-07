@@ -94,11 +94,19 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 - **Task description templates** stay code-defined (`lib/task-templates.ts`); no Settings editor this phase.
 - **Auto-rollover** is stored in settings but not cron'd (same as Phase 3).
 
-## Phase 6: email (live Dec 2026) + remaining deferred
+## Phase 6: optional email (Dec 2026) + remaining deferred
 
-- **Transactional email (live):** Resend + `email_outbox` worker (`/api/cron/email-outbox` daily backup on Hobby; invite/welcome/assign paths also call `nudgeEmailOutbox`) + invite / task-assigned / welcome templates. Gated by `EMAIL_ENABLED` + `RESEND_API_KEY` + `EMAIL_FROM`. From address currently `beth.t@example.com` until a custom domain is verified in Resend.
+Decisions (owner non-technical — chosen without asking):
+
+- **Email is optional at runtime.** No `EMAIL_ENABLED` flag. Email is on only when `RESEND_API_KEY` is set. If the key or `email_outbox` table is missing, invites / assigns / signup behave exactly as before (no email toasts/errors).
+- **Provider:** Resend behind a small `EmailProvider` interface (`lib/email/provider.ts`) so another vendor can be swapped later.
+- **Default from:** `Hoops <onboarding@resend.dev>` when `EMAIL_FROM` is unset. That shared sender only delivers to the Resend account owner until a domain is verified (documented in `SETUP_EMAIL.md`).
+- **Outbox shape:** `email_outbox` stores rendered `subject` / `html` / `text` + `event_type` (see `supabase/EMAIL_SETUP.sql`). Service-role writes only; RLS on with no client policies.
+- **Send path:** enqueue row → try send immediately → on failure/no key leave `pending`/`failed`. Retries via `processPendingOutbox` on the next relevant action (invite / assign / welcome / test). Cron is optional (route exists, **not** registered in `vercel.json` — Hobby plan cannot run frequent crons).
+- **DB setup for owner:** one paste-ready file `supabase/EMAIL_SETUP.sql` (IF NOT EXISTS / safe re-run). Not auto-applied to production by agents. If an older outbox shape exists, it is renamed to `email_outbox_legacy` then the new table is created.
+- **Admin UI:** Settings → Email card (owners/admins): status Not connected / Test mode / Connected, last 10 rows, “Send test email to me”, link to `SETUP_EMAIL.md`.
 - **Still deferred:** in-app notification bell, WhatsApp Cloud API, PWA. Mentions/nudges/badge unlocks still write `notifications` rows; bell UI stays a placeholder.
-- Owner Settings shows an **email log** (metadata only via `list_email_outbox_log`). Assignment emails respect profile `notification_prefs.assignments.email`.
+- **Assignment prefs:** still honor `notification_prefs.assignments.email === false`.
 
 ## QA / test suite (Phase 0 confirm, Dec 2026)
 

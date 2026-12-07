@@ -2,8 +2,6 @@ import { InviteEmail } from "@/emails/invite";
 import { TaskAssignedDigestEmail, TaskAssignedEmail } from "@/emails/task-assigned";
 import { WelcomeEmail } from "@/emails/welcome";
 
-export const dynamic = "force-dynamic";
-
 /** Local/dev preview of React Email templates. Blocked in production. */
 export default function DevEmailsPage() {
   if (process.env.NODE_ENV === "production" && process.env.ALLOW_EMAIL_PREVIEW !== "true") {

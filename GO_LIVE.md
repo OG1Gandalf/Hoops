@@ -32,7 +32,11 @@
 5. **Invites**
    - [ ] Add tester emails in Team → Invites (or SQL) before asking them to sign in
 
-6. **Smoke**
+6. **Email (optional — skip if you do not need email yet)**
+   - [ ] Follow `SETUP_EMAIL.md` in order: Resend key → Vercel `RESEND_API_KEY` → Redeploy → run `supabase/EMAIL_SETUP.sql` → Settings → Send test email
+   - [ ] Until a custom domain is verified, keep expectations at **test mode** (shared Resend sender)
+
+7. **Smoke**
    - [ ] `npm run build && npm run check:bundle && npm test`
 
 ---

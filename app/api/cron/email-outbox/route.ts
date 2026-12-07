@@ -1,28 +1,22 @@
 import { NextResponse } from "next/server";
-import { processEmailOutbox } from "@/lib/email/process-outbox";
+import { processPendingOutbox } from "@/lib/email/outbox";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-export const maxDuration = 60;
-
+/**
+ * Optional cron endpoint. Not registered in vercel.json (Hobby-safe).
+ * Call manually or from an external scheduler with Authorization: Bearer CRON_SECRET.
+ */
 function authorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET?.trim();
-  if (!secret) {
-    // Allow Vercel Cron (adds Authorization: Bearer <CRON_SECRET> when configured)
-    // If unset, only allow in development.
-    return process.env.NODE_ENV !== "production";
-  }
-  const header = request.headers.get("authorization");
-  return header === `Bearer ${secret}`;
+  if (!secret) return process.env.NODE_ENV !== "production";
+  return request.headers.get("authorization") === `Bearer ${secret}`;
 }
 
 export async function GET(request: Request) {
   if (!authorized(request)) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
-
   try {
-    const result = await processEmailOutbox(50);
+    const result = await processPendingOutbox(50);
     return NextResponse.json({ ok: true, ...result });
   } catch (error) {
     console.error("email-outbox cron", error);

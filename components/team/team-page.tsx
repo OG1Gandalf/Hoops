@@ -17,7 +17,7 @@ import { useBadges } from "@/lib/hooks/use-badges";
 import { useOpenTask } from "@/lib/hooks/use-open-task";
 import { useToday } from "@/lib/hooks/use-today";
 import { useLookups, useTasks } from "@/lib/hooks/use-workspace-data";
-import { nudgeEmailOutbox } from "@/app/actions/email";
+import { queueInviteEmail } from "@/app/actions/email";
 import {
   createInvite,
   createWorkspace,
@@ -149,13 +149,16 @@ export function TeamPage() {
     }
     setInviting(true);
     try {
-      await createInvite(getBrowserSupabase(), workspace.id, value, me?.id ?? null, "member");
+      const invite = await createInvite(getBrowserSupabase(), workspace.id, value, me?.id ?? null, "member");
       setEmail("");
       await refreshInvites();
-      void nudgeEmailOutbox();
-      toast.success(`Invited ${value}`, {
-        description: "Invite email queued — check Resend/outbox if it doesn’t arrive.",
+      void queueInviteEmail({
+        workspaceId: workspace.id,
+        toEmail: value,
+        token: invite?.token ?? null,
+        role: "member",
       });
+      toast.success(`Invited ${value}`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Couldn't send the invite");
     } finally {
