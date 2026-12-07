@@ -54,6 +54,8 @@ export async function getEmailAdminPanel(workspaceId: string): Promise<
     if (adminError || !isAdmin) return { ok: false, error: "Only workspace owners and admins can view email settings" };
 
     const status = getEmailConnectionStatus();
+    // Flush pending outbox whenever an admin opens Settings Email.
+    void nudgeEmailOutbox();
     const { data, error } = await supabase.rpc("list_email_outbox_log", {
       p_workspace_id: workspaceId,
     });
