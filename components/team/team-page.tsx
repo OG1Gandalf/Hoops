@@ -17,6 +17,7 @@ import { useBadges } from "@/lib/hooks/use-badges";
 import { useOpenTask } from "@/lib/hooks/use-open-task";
 import { useToday } from "@/lib/hooks/use-today";
 import { useLookups, useTasks } from "@/lib/hooks/use-workspace-data";
+import { nudgeEmailOutbox } from "@/app/actions/email";
 import {
   createInvite,
   createWorkspace,
@@ -148,14 +149,15 @@ export function TeamPage() {
     }
     setInviting(true);
     try {
-      await createInvite(getBrowserSupabase(), workspace.id, value, me?.id ?? null);
+      await createInvite(getBrowserSupabase(), workspace.id, value, me?.id ?? null, "member");
       setEmail("");
       await refreshInvites();
-      toast.success(`Invite saved for ${value}`, {
-        description: "Email delivery isn’t set up yet — copy the signup link and send it yourself.",
+      void nudgeEmailOutbox();
+      toast.success(`Invited ${value}`, {
+        description: "Invite email queued — check Resend/outbox if it doesn’t arrive.",
       });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn't save the invite");
+      toast.error(error instanceof Error ? error.message : "Couldn't send the invite");
     } finally {
       setInviting(false);
     }
@@ -403,8 +405,8 @@ export function TeamPage() {
         {isAdmin ? (
           <>
             <p className="mb-3 text-xs text-muted-foreground">
-              Save their signup email here. They join this workspace after registering with that address.
-              Outbound email isn&apos;t wired yet — copy the signup link and send it yourself.
+              Invite with the email they&apos;ll use to sign in. We email a 7-day join link (and queue it if sending is
+              temporarily off).
             </p>
             <form
               className="flex flex-wrap gap-2"

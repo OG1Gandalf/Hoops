@@ -90,7 +90,12 @@ export type NotificationPrefs = {
 export function defaultNotificationPrefs(): NotificationPrefs {
   const prefs: NotificationPrefs = {};
   for (const t of NOTIFICATION_TYPES) {
-    prefs[t.key] = { in_app: true, email: false, whatsapp: false };
+    // Spec: "Task assigned to me" email is on by default; other emails stay opt-in.
+    prefs[t.key] = {
+      in_app: true,
+      email: t.key === "assignments",
+      whatsapp: false,
+    };
   }
   return prefs;
 }

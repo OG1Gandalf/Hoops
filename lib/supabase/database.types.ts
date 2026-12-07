@@ -634,6 +634,7 @@ export type Database = {
           current_streak: number
           longest_streak: number
           onboarding_completed_at: string | null
+          welcome_email_sent_at: string | null
           onboarding_step: number
           last_seen_at: string | null
           terms_accepted_at: string | null
@@ -661,6 +662,7 @@ export type Database = {
           current_streak?: number
           longest_streak?: number
           onboarding_completed_at?: string | null
+          welcome_email_sent_at?: string | null
           onboarding_step?: number
           last_seen_at?: string | null
           terms_accepted_at?: string | null
@@ -688,6 +690,7 @@ export type Database = {
           current_streak?: number
           longest_streak?: number
           onboarding_completed_at?: string | null
+          welcome_email_sent_at?: string | null
           onboarding_step?: number
           last_seen_at?: string | null
           terms_accepted_at?: string | null
@@ -1369,6 +1372,102 @@ export type Database = {
           },
         ]
       }
+      email_outbox: {
+        Row: {
+          id: string
+          workspace_id: string | null
+          type: string
+          to_email: string
+          to_user_id: string | null
+          payload: Json
+          idempotency_key: string
+          status: string
+          attempts: number
+          last_error: string | null
+          send_after: string
+          provider_message_id: string | null
+          sent_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          workspace_id?: string | null
+          type: string
+          to_email: string
+          to_user_id?: string | null
+          payload?: Json
+          idempotency_key: string
+          status?: string
+          attempts?: number
+          last_error?: string | null
+          send_after?: string
+          provider_message_id?: string | null
+          sent_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          workspace_id?: string | null
+          type?: string
+          to_email?: string
+          to_user_id?: string | null
+          payload?: Json
+          idempotency_key?: string
+          status?: string
+          attempts?: number
+          last_error?: string | null
+          send_after?: string
+          provider_message_id?: string | null
+          sent_at?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      email_events: {
+        Row: {
+          id: string
+          outbox_id: string | null
+          provider_message_id: string | null
+          event: string
+          raw: Json | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          outbox_id?: string | null
+          provider_message_id?: string | null
+          event: string
+          raw?: Json | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          outbox_id?: string | null
+          provider_message_id?: string | null
+          event?: string
+          raw?: Json | null
+          created_at?: string
+        }
+        Relationships: []
+      }
+      email_suppressions: {
+        Row: {
+          email: string
+          reason: string
+          created_at: string
+        }
+        Insert: {
+          email: string
+          reason: string
+          created_at?: string
+        }
+        Update: {
+          email?: string
+          reason?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       workspace_invites: {
         Row: {
           id: string
@@ -1378,6 +1477,12 @@ export type Database = {
           accepted_at: string | null
           created_at: string
           updated_at: string
+          role: string
+          token_hash: string | null
+          expires_at: string | null
+          revoked_at: string | null
+          resend_count: number
+          last_resent_at: string | null
         }
         Insert: {
           id?: string
@@ -1387,6 +1492,12 @@ export type Database = {
           accepted_at?: string | null
           created_at?: string
           updated_at?: string
+          role?: string
+          token_hash?: string | null
+          expires_at?: string | null
+          revoked_at?: string | null
+          resend_count?: number
+          last_resent_at?: string | null
         }
         Update: {
           id?: string
@@ -1396,6 +1507,12 @@ export type Database = {
           accepted_at?: string | null
           created_at?: string
           updated_at?: string
+          role?: string
+          token_hash?: string | null
+          expires_at?: string | null
+          revoked_at?: string | null
+          resend_count?: number
+          last_resent_at?: string | null
         }
         Relationships: [
           {
@@ -1502,6 +1619,7 @@ export type Database = {
           longest_streak: number | null
           created_at: string | null
           onboarding_completed_at: string | null
+          welcome_email_sent_at: string | null
           deleted_at: string | null
         }
         Relationships: []
@@ -1531,6 +1649,39 @@ export type Database = {
       is_workspace_admin: {
         Args: { ws: string }
         Returns: boolean
+      }
+      create_workspace_invite: {
+        Args: { p_workspace_id: string; p_email: string; p_role?: string }
+        Returns: Json
+      }
+      accept_workspace_invite: {
+        Args: { p_token: string }
+        Returns: Json
+      }
+      enqueue_email: {
+        Args: {
+          p_workspace_id: string | null
+          p_type: string
+          p_to_email: string
+          p_to_user_id: string | null
+          p_payload: Json
+          p_idempotency_key: string
+          p_send_after?: string
+        }
+        Returns: string
+      }
+      list_email_outbox_log: {
+        Args: { p_workspace_id: string }
+        Returns: {
+          id: string
+          type: string
+          to_email: string
+          status: string
+          attempts: number
+          last_error: string | null
+          sent_at: string | null
+          created_at: string
+        }[]
       }
       anonymise_profile: {
         Args: { p_profile: string }

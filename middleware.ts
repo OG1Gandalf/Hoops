@@ -6,11 +6,15 @@ import { updateSession } from "@/lib/supabase/middleware";
 const PUBLIC_PREFIXES = [
   "/login",
   "/reset-password",
+  "/invite",
   "/not-invited",
   "/privacy",
   "/terms",
   "/auth/callback",
   "/api/test",
+  "/api/webhooks",
+  "/api/cron",
+  "/dev/emails",
 ];
 
 function isPublic(pathname: string) {

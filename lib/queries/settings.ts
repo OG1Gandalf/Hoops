@@ -206,3 +206,22 @@ export async function exportWorkspaceData(supabase: Supabase, workspaceId: strin
   }
   return out;
 }
+
+export type EmailOutboxLogRow = {
+  id: string;
+  type: string;
+  to_email: string;
+  status: string;
+  attempts: number;
+  last_error: string | null;
+  sent_at: string | null;
+  created_at: string;
+};
+
+export async function fetchEmailOutboxLog(supabase: Supabase, workspaceId: string) {
+  const { data, error } = await supabase.rpc("list_email_outbox_log", {
+    p_workspace_id: workspaceId,
+  });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as EmailOutboxLogRow[];
+}

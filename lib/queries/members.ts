@@ -87,27 +87,29 @@ export async function fetchInvites(supabase: Supabase, workspaceId: string): Pro
   return rows.map((r) => ({ id: r.id, email: r.email, invitedBy: r.invited_by, createdAt: r.created_at }));
 }
 
-export async function createInvite(supabase: Supabase, workspaceId: string, email: string, invitedBy: string | null) {
+export async function createInvite(
+  supabase: Supabase,
+  workspaceId: string,
+  email: string,
+  _invitedBy: string | null,
+  role: "owner" | "admin" | "member" = "member",
+) {
   const normalized = email.trim().toLowerCase();
-
-  const { data: profiles } = await supabase.from("profiles").select("id").ilike("email", normalized).limit(1);
-  const existingId = profiles?.[0]?.id;
-  if (existingId) {
-    const { data: membership } = await supabase
-      .from("workspace_members")
-      .select("is_active")
-      .eq("workspace_id", workspaceId)
-      .eq("user_id", existingId)
-      .maybeSingle();
-    if (membership?.is_active) {
-      throw new Error(`${normalized} is already on this team`);
-    }
+  const { data, error } = await supabase.rpc("create_workspace_invite", {
+    p_workspace_id: workspaceId,
+    p_email: normalized,
+    p_role: role,
+  });
+  if (error) throw new Error(error.message);
+  const payload = data as { ok?: boolean; error?: string; token?: string } | null;
+  if (!payload?.ok) {
+    if (payload?.error === "already_member") throw new Error(`${normalized} is already on this team`);
+    if (payload?.error === "forbidden") throw new Error("Only owners can invite people");
+    if (payload?.error === "invalid_email") throw new Error("Enter a valid email address");
+    throw new Error("Couldn't create the invite");
   }
 
-  const { error } = await supabase
-    .from("workspace_invites")
-    .insert({ workspace_id: workspaceId, email: normalized, invited_by: invitedBy });
-  if (error) throw new Error(error.code === "23505" ? `${normalized} is already invited` : error.message);
+  return payload;
 }
 
 export async function revokeInvite(supabase: Supabase, id: string) {

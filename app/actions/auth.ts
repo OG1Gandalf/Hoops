@@ -57,6 +57,14 @@ export async function registerWithEmail(
     };
   }
 
+  // Welcome email is enqueued by DB trigger; nudge the worker without blocking signup.
+  try {
+    const { nudgeEmailOutbox } = await import("@/app/actions/email");
+    void nudgeEmailOutbox();
+  } catch {
+    /* ignore */
+  }
+
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/home");
 }
 

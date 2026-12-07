@@ -94,11 +94,11 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 - **Task description templates** stay code-defined (`lib/task-templates.ts`); no Settings editor this phase.
 - **Auto-rollover** is stored in settings but not cron'd (same as Phase 3).
 
-## Phase 6: deferred
+## Phase 6: email (live Dec 2026) + remaining deferred
 
-- **Skipped for now** (owner request, Dec 2026): in-app bell, Resend email, WhatsApp Cloud API, crons and PWA. Reason: email/WhatsApp need paid or business accounts; scheduled jobs need Edge Functions / pg_cron setup.
-- Mentions, nudges and badge unlocks still **write** `notifications` rows. The bell UI stays a placeholder toast until this phase is picked up.
-- When resumed: ask again before enabling Resend or WhatsApp; in-app + PWA can ship without those keys.
+- **Transactional email (live):** Resend + `email_outbox` worker (`/api/cron/email-outbox` every minute) + invite / task-assigned / welcome templates. Gated by `EMAIL_ENABLED` + `RESEND_API_KEY` + `EMAIL_FROM`. From address currently `beth.t@example.com` until a custom domain is verified in Resend.
+- **Still deferred:** in-app notification bell, WhatsApp Cloud API, PWA. Mentions/nudges/badge unlocks still write `notifications` rows; bell UI stays a placeholder.
+- Owner Settings shows an **email log** (metadata only via `list_email_outbox_log`). Assignment emails respect profile `notification_prefs.assignments.email`.
 
 ## QA / test suite (Phase 0 confirm, Dec 2026)
 

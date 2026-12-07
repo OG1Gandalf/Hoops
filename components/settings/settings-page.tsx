@@ -35,6 +35,7 @@ import {
   deleteLabel,
   deleteStatus,
   exportWorkspaceData,
+  fetchEmailOutboxLog,
   fetchTrash,
   patchWorkspace,
   reorderStatuses,
@@ -71,6 +72,7 @@ export function SettingsPage() {
       <ClientsProjectsSection />
       <TrashSection />
       <ExportSection />
+      <EmailLogSection />
     </div>
   );
 }
@@ -545,6 +547,66 @@ function ExportSection() {
       <Button className="rounded-xl" disabled={busy} onClick={() => void exportAll()}>
         <Download /> {busy ? "Exporting…" : "Export workspace"}
       </Button>
+    </Section>
+  );
+}
+
+function EmailLogSection() {
+  const { workspace, isAdmin } = useIdentity();
+  const logQuery = useQuery({
+    queryKey: ["email-outbox-log", workspace.id],
+    queryFn: () => fetchEmailOutboxLog(getBrowserSupabase(), workspace.id),
+    enabled: isAdmin,
+  });
+
+  if (!isAdmin) return null;
+
+  return (
+    <Section
+      title="Email log"
+      description="Recent transactional emails for this workspace (status only — no message bodies)."
+    >
+      {logQuery.isPending ? (
+        <Skeleton className="h-24 rounded-xl" />
+      ) : logQuery.isError ? (
+        <p className="text-sm text-muted-foreground">Couldn't load the email log.</p>
+      ) : (logQuery.data ?? []).length === 0 ? (
+        <p className="text-sm text-muted-foreground">No emails queued yet.</p>
+      ) : (
+        <ul className="space-y-1.5">
+          {(logQuery.data ?? []).map((row) => (
+            <li
+              key={row.id}
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm"
+            >
+              <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold uppercase text-muted-foreground">
+                {row.type}
+              </span>
+              <span className="min-w-0 flex-1 truncate font-medium">{row.to_email}</span>
+              <span
+                className={cn(
+                  "rounded-full px-2 py-0.5 text-xs font-bold uppercase",
+                  row.status === "sent" && "bg-emerald-500/15 text-emerald-700",
+                  row.status === "failed" && "bg-rose-500/15 text-rose-700",
+                  row.status === "pending" && "bg-amber-500/15 text-amber-700",
+                  row.status === "skipped" && "bg-muted text-muted-foreground",
+                  row.status === "sending" && "bg-sky-500/15 text-sky-700",
+                )}
+              >
+                {row.status}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {format(parseISO(row.created_at), "d MMM HH:mm")}
+              </span>
+              {row.last_error ? (
+                <span className="w-full truncate text-xs text-muted-foreground" title={row.last_error}>
+                  {row.last_error}
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
     </Section>
   );
 }
