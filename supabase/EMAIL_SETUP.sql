@@ -76,6 +76,9 @@ grant all on table public.email_outbox to service_role;
 -- ---------------------------------------------------------------------------
 -- Admin-only metadata log (no html/text bodies)
 -- ---------------------------------------------------------------------------
+-- Must DROP first: an earlier attempt used a different OUT row shape (42P13).
+drop function if exists public.list_email_outbox_log(uuid);
+
 create or replace function public.list_email_outbox_log(p_workspace_id uuid)
 returns table (
   id uuid,
