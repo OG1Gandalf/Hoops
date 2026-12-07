@@ -65,12 +65,14 @@ Do this when you want invites and task emails to reach any address, not just you
 
 ## 6. Send a test email
 
-1. Sign in to Hoops as a workspace owner or admin.
-2. Open **Settings**.
-3. Find the **Email** card.
+1. Sign in to Hoops as a **workspace owner or admin** (the Email card is hidden for regular members).
+2. Open **Settings** (left sidebar or menu) and **scroll to the bottom**.
+3. Find the card titled **Email**.
 4. Confirm status is **Test mode** or **Connected** (not “Not connected”).
 5. Click **Send test email to me**.
 6. Check the inbox for your profile email (and spam folder).
+
+If you do not see an **Email** card at all, the live site may still be on an older version. Wait a few minutes after a deploy, hard-refresh the page (Ctrl/Cmd+Shift+R), and try again while signed in as owner/admin.
 
 If the test arrives, email is working.
 
