@@ -38,17 +38,18 @@ Until you verify your own domain (optional step below), Hoops uses Resend’s sh
 
 ---
 
-## 4. (Optional) Send to everyone — verify a domain
+## 4. Send to everyone — verified domain
 
-Do this when you want invites and task emails to reach any address, not just your Resend account email.
+Hoops production is set up for the verified Resend domain **vdsdigitech.com**:
 
-1. In Resend, open **Domains** → **Add Domain**.
-2. Follow Resend’s DNS steps with your domain host (they show the exact records to add).
-3. Wait until Resend shows the domain as **Verified**.
-4. Back in Vercel → **Environment Variables**, add:
-   - **Name:** `EMAIL_FROM`
-   - **Value:** something like `Hoops <hello@mail.yourdomain.com>` (use an address on your verified domain)
-5. Redeploy again.
+- `EMAIL_FROM` = `Hoops <hello@vdsdigitech.com>`
+- `EMAIL_REPLY_TO` = `hello@vdsdigitech.com`
+
+If you change domains later:
+
+1. In Resend, open **Domains** → verify the new domain (DNS records Resend shows).
+2. In Vercel → **Environment Variables**, update `EMAIL_FROM` / `EMAIL_REPLY_TO` to addresses on that domain.
+3. Redeploy.
 
 ---
 

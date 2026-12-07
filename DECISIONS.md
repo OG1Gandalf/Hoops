@@ -106,7 +106,8 @@ Decisions (owner non-technical — chosen without asking):
 
 - **Email is optional at runtime.** No `EMAIL_ENABLED` flag. Email is on only when `RESEND_API_KEY` is set. If the key or `email_outbox` table is missing, invites / assigns / signup behave exactly as before (no email toasts/errors).
 - **Provider:** Resend behind a small `EmailProvider` interface (`lib/email/provider.ts`) so another vendor can be swapped later.
-- **Default from:** `Hoops <onboarding@resend.dev>` when `EMAIL_FROM` is unset. That shared sender only delivers to the Resend account owner until a domain is verified (documented in `SETUP_EMAIL.md`).
+- **Default from:** `Hoops <onboarding@resend.dev>` when `EMAIL_FROM` is unset (test-mode / account-owner only).
+- **Verified domain (Dec 2026):** Resend domain `vdsdigitech.com` is verified (DKIM `resend._domainkey` + `send` subdomain). Production `EMAIL_FROM` = `Hoops <hello@vdsdigitech.com>`, `EMAIL_REPLY_TO` = `hello@vdsdigitech.com`. Settings status shows **Connected**.
 - **Outbox shape:** `email_outbox` stores rendered `subject` / `html` / `text` + `event_type` (see `supabase/EMAIL_SETUP.sql`). Service-role writes only; RLS on with no client policies.
 - **Send path:** enqueue row → try send immediately → on failure/no key leave `pending`/`failed`. Retries via `processPendingOutbox` on the next relevant action (invite / assign / welcome / test). Cron is optional (route exists, **not** registered in `vercel.json` — Hobby plan cannot run frequent crons).
 - **DB setup for owner:** one paste-ready file `supabase/EMAIL_SETUP.sql` (IF NOT EXISTS / safe re-run). Not auto-applied to production by agents. If an older outbox shape exists, it is renamed to `email_outbox_legacy` then the new table is created.
