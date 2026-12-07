@@ -3,6 +3,13 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { MemberRole, TeamMember, Workspace } from "@/lib/types";
 
+export type MyWorkspace = {
+  id: string;
+  name: string;
+  role: MemberRole;
+  joinedAt: string;
+};
+
 type Identity = {
   workspace: Workspace;
   team: TeamMember[];
@@ -11,6 +18,8 @@ type Identity = {
   myRole: MemberRole | null;
   isAdmin: boolean;
   ready: boolean;
+  /** Active teams the signed-in user belongs to (for switching without losing data). */
+  myWorkspaces: MyWorkspace[];
 };
 
 const IdentityContext = createContext<Identity | null>(null);
@@ -20,12 +29,14 @@ export function IdentityProvider({
   team,
   meId,
   myRole,
+  myWorkspaces,
   children,
 }: {
   workspace: Workspace;
   team: TeamMember[];
   meId: string | null;
   myRole: MemberRole | null;
+  myWorkspaces: MyWorkspace[];
   children: ReactNode;
 }) {
   const me = team.find((m) => m.id === meId) ?? null;
@@ -33,8 +44,8 @@ export function IdentityProvider({
   const isAdmin = role === "owner" || role === "admin";
 
   const value = useMemo<Identity>(
-    () => ({ workspace, team, me, myRole: role, isAdmin, ready: true }),
-    [workspace, team, me, role, isAdmin],
+    () => ({ workspace, team, me, myRole: role, isAdmin, ready: true, myWorkspaces }),
+    [workspace, team, me, role, isAdmin, myWorkspaces],
   );
 
   return <IdentityContext.Provider value={value}>{children}</IdentityContext.Provider>;

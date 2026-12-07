@@ -18,6 +18,7 @@ import { useOpenTask } from "@/lib/hooks/use-open-task";
 import { useToday } from "@/lib/hooks/use-today";
 import { useLookups, useTasks } from "@/lib/hooks/use-workspace-data";
 import { queueInviteEmail } from "@/app/actions/email";
+import { switchWorkspace } from "@/app/actions/workspace";
 import {
   createInvite,
   createWorkspace,
@@ -56,7 +57,7 @@ function shellMembersFromTeam(
 }
 
 export function TeamPage() {
-  const { workspace, me, team, isAdmin } = useIdentity();
+  const { workspace, me, team, isAdmin, myWorkspaces } = useIdentity();
   const today = useToday();
   const week = weekRange(today, workspace.week_starts_on);
   const prefs = readPrefs(workspace.settings);
@@ -203,8 +204,14 @@ export function TeamPage() {
   const createTeam = async () => {
     setCreating(true);
     try {
-      await createWorkspace(getBrowserSupabase(), newWorkspaceName);
-      toast.success("Team created");
+      // Keep viewing the current team. Creating a workspace must never hide
+      // existing clients/projects by auto-switching to the empty new team.
+      await createWorkspace(getBrowserSupabase(), newWorkspaceName.trim());
+      await switchWorkspace(workspace.id);
+      setNewWorkspaceName("");
+      toast.success("Team created — your current clients and projects are unchanged", {
+        description: "Switch teams below when you want to open the new empty team.",
+      });
       startTransition(() => {
         window.location.assign("/team");
       });
@@ -213,6 +220,17 @@ export function TeamPage() {
     } finally {
       setCreating(false);
     }
+  };
+
+  const openTeam = async (workspaceId: string) => {
+    const res = await switchWorkspace(workspaceId);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    startTransition(() => {
+      window.location.assign("/team");
+    });
   };
 
   const copySignupLink = async () => {
@@ -249,9 +267,35 @@ export function TeamPage() {
         <h2 className="mb-1 font-extrabold">Workspace</h2>
         <p className="mb-3 text-xs text-muted-foreground">
           {isAdmin
-            ? "Name this workspace, or create a new team you own."
-            : "Need a separate crew? Create a new team — you’ll be the owner."}
+            ? "Name this workspace, or create a new team you own. Creating a team never deletes clients or projects on your other teams."
+            : "Need a separate crew? Create a new team — you’ll be the owner. Your current team’s clients and projects stay put."}
         </p>
+        {myWorkspaces.length > 1 ? (
+          <ul className="mb-4 space-y-1.5">
+            {myWorkspaces.map((ws) => {
+              const current = ws.id === workspace.id;
+              return (
+                <li
+                  key={ws.id}
+                  className={cn(
+                    "flex items-center gap-2 rounded-xl border px-3 py-2 text-sm",
+                    current ? "border-foreground/20 bg-muted/40" : "border-border",
+                  )}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{ws.name}</p>
+                    <p className="text-xs text-muted-foreground capitalize">{ws.role}{current ? " · viewing now" : ""}</p>
+                  </div>
+                  {current ? null : (
+                    <Button size="sm" variant="outline" className="rounded-xl" onClick={() => void openTeam(ws.id)}>
+                      Switch
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
         {isAdmin ? (
           <form
             className="mb-4 flex flex-wrap gap-2"

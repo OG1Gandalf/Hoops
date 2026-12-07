@@ -24,16 +24,23 @@ import {
   type ActivityQuery,
   type WorkspaceActivity,
 } from "@/lib/queries/activity";
+import { fetchMembers } from "@/lib/queries/members";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 import { localDate } from "@/lib/reports";
 import { cn } from "@/lib/utils";
 
 export function ActivityPage() {
-  const { workspace, team } = useIdentity();
+  const { workspace, team, isAdmin } = useIdentity();
   const today = useToday();
   const { meta } = useWorkspaceMeta();
   const describeTask = useDescribeActivity();
   const { openTask } = useOpenTask();
+
+  const membersQuery = useQuery({
+    queryKey: queryKeys.members(workspace.id),
+    queryFn: () => fetchMembers(getBrowserSupabase(), workspace.id),
+    staleTime: 60_000,
+  });
 
   const [actorId, setActorId] = useState<string | null>(null);
   const [clientId, setClientId] = useState<string | null>(null);
@@ -78,7 +85,26 @@ export function ActivityPage() {
   });
 
   const entries = useMemo(() => feed.data?.pages.flat() ?? [], [feed.data]);
-  const personById = useMemo(() => new Map(team.map((m) => [m.id, m])), [team]);
+  /** Include deactivated members so admin history still shows who did what. */
+  const personById = useMemo(() => {
+    const map = new Map<string, { id: string; full_name: string; avatar_url: string | null }>();
+    for (const m of team) {
+      map.set(m.id, { id: m.id, full_name: m.full_name, avatar_url: m.avatar_url });
+    }
+    for (const m of membersQuery.data ?? []) {
+      map.set(m.id, { id: m.id, full_name: m.fullName, avatar_url: m.avatarUrl });
+    }
+    return map;
+  }, [team, membersQuery.data]);
+
+  const actorOptions = useMemo(() => {
+    const byId = new Map<string, string>();
+    for (const m of team) byId.set(m.id, m.full_name);
+    for (const m of membersQuery.data ?? []) byId.set(m.id, m.fullName);
+    return [...byId.entries()]
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [team, membersQuery.data]);
 
   type Line = { entry: WorkspaceActivity; text: string; taskKey: string | null; key: string };
   const lines: Line[] = useMemo(() => {
@@ -133,7 +159,10 @@ export function ActivityPage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">Activity</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Everything the team did, newest first. Append-only.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Everything this team did, newest first. History is permanent
+            {isAdmin ? " and visible to owners/admins" : ""}.
+          </p>
         </div>
         <Button variant="outline" size="sm" className="rounded-xl" onClick={exportCsv} disabled={lines.length === 0}>
           <Download /> CSV
@@ -158,7 +187,7 @@ export function ActivityPage() {
           value={actorId}
           onValueChange={setActorId}
           noneLabel="Everyone"
-          options={team.map((m) => ({ value: m.id, label: m.full_name }))}
+          options={actorOptions}
         />
         <OptionSelect
           size="sm"

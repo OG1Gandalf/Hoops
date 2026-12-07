@@ -94,6 +94,12 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 - **Task description templates** stay code-defined (`lib/task-templates.ts`); no Settings editor this phase.
 - **Auto-rollover** is stored in settings but not cron'd (same as Phase 3).
 
+## Multi-workspace: never hide existing data (Dec 2026)
+
+- **Bug:** `getWorkspaceAndTeam` picked the *newest* membership (`joined_at desc`). Creating a team auto-switched users into an empty workspace, so clients/projects looked deleted. Data on the original workspace was intact.
+- **Fix:** Prefer `hoops_workspace_id` cookie; otherwise the *oldest* membership. Creating a team keeps the current workspace selected and re-pins the cookie. Team page lists all memberships with an explicit **Switch**.
+- **History:** Activity stays append-only in `activity_log`. Activity page resolves actor names from all members (including deactivated) so admins see who did what. History is scoped per workspace (switch team to see that team’s log).
+
 ## Phase 6: optional email (Dec 2026) + remaining deferred
 
 Decisions (owner non-technical — chosen without asking):

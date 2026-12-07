@@ -26,7 +26,13 @@ async function ShellLoader({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AppClient workspace={loaded.workspace} team={loaded.team} meId={session?.id ?? null} myRole={loaded.myRole}>
+    <AppClient
+      workspace={loaded.workspace}
+      team={loaded.team}
+      meId={session?.id ?? null}
+      myRole={loaded.myRole}
+      myWorkspaces={loaded.myWorkspaces}
+    >
       <AppShell workspaceName={loaded.workspace.name}>{children}</AppShell>
     </AppClient>
   );

@@ -37,12 +37,14 @@ export function AppClient({
   team,
   meId,
   myRole,
+  myWorkspaces,
   children,
 }: {
   workspace: Workspace;
   team: TeamMember[];
   meId: string | null;
   myRole: MemberRole | null;
+  myWorkspaces: { id: string; name: string; role: MemberRole; joinedAt: string }[];
   children: ReactNode;
 }) {
   const soundsOn = readPrefs(workspace.settings).soundsEnabled;
@@ -50,7 +52,7 @@ export function AppClient({
 
   return (
     <QueryProvider>
-      <IdentityProvider workspace={workspace} team={team} meId={meId} myRole={myRole}>
+      <IdentityProvider workspace={workspace} team={team} meId={meId} myRole={myRole} myWorkspaces={myWorkspaces}>
         <NewTaskProvider>
           <TimerProvider>
             <RealtimeMount />
