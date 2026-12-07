@@ -96,7 +96,7 @@ Choices made where the spec was ambiguous or the scope was changed. Newest at th
 
 ## Phase 6: email (live Dec 2026) + remaining deferred
 
-- **Transactional email (live):** Resend + `email_outbox` worker (`/api/cron/email-outbox` every minute) + invite / task-assigned / welcome templates. Gated by `EMAIL_ENABLED` + `RESEND_API_KEY` + `EMAIL_FROM`. From address currently `beth.t@example.com` until a custom domain is verified in Resend.
+- **Transactional email (live):** Resend + `email_outbox` worker (`/api/cron/email-outbox` daily backup on Hobby; invite/welcome/assign paths also call `nudgeEmailOutbox`) + invite / task-assigned / welcome templates. Gated by `EMAIL_ENABLED` + `RESEND_API_KEY` + `EMAIL_FROM`. From address currently `beth.t@example.com` until a custom domain is verified in Resend.
 - **Still deferred:** in-app notification bell, WhatsApp Cloud API, PWA. Mentions/nudges/badge unlocks still write `notifications` rows; bell UI stays a placeholder.
 - Owner Settings shows an **email log** (metadata only via `list_email_outbox_log`). Assignment emails respect profile `notification_prefs.assignments.email`.
 

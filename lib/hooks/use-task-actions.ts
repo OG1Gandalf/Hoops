@@ -71,6 +71,11 @@ export function useTaskActions() {
       try {
         await patchTask(getBrowserSupabase(), task.id, patch, actorId);
         if (patch.statusId) celebrateIfDone(task, patch.statusId);
+        if (patch.assigneeId !== undefined && patch.assigneeId !== task.assigneeId) {
+          const { nudgeEmailOutbox } = await import("@/app/actions/email");
+          // Assignment emails are delayed ~2m for digesting; nudge after that window.
+          window.setTimeout(() => void nudgeEmailOutbox(), 130_000);
+        }
         refreshActivity(task.id);
         return true;
       } catch (error) {
